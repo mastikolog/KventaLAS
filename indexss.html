@@ -1,0 +1,3312 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T.D.O.S. | L.A.S. — Личное дело сотрудника</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Jura:wght@400;500;600;700&family=Unbounded:wght@400;500;600;700&display=swap');
+
+:root{
+  --bg:#050607; --panel:#0a0c0e; --panel2:#0d1013; --line:#20252a;
+  --text:#d7d9da; --muted:#737a80; --dim:#444a4f; --white:#f2f3f3;
+  --amber:#8b97a1; --red:#596168; --cyan:#8fa8b5;
+  --mono:'IBM Plex Mono','DejaVu Sans Mono',monospace;
+  --sans:'Jura','Segoe UI',system-ui,sans-serif;
+  --display:'Unbounded','Jura',sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:var(--bg);color:var(--text)}
+body{font-family:var(--sans);overflow:hidden}
+button,input{font:inherit}
+button{color:inherit}
+::selection{background:#d7d9da;color:#050607}
+#noise,#scan,#vignette,#glitch{position:fixed;inset:0;pointer-events:none}
+#noise{z-index:90;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:noise .35s steps(2) infinite}
+#scan{z-index:91;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.012) 5px 6px);opacity:.35}
+#scan:after{content:"";position:absolute;left:0;right:0;height:1px;background:rgba(210,220,225,.08);animation:sweep 11s linear infinite}
+#vignette{z-index:92;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.58) 100%)}
+#glitch{z-index:120;background:rgba(255,255,255,.018);opacity:0}
+#glitch.on{animation:glitch .18s steps(2)}
+@keyframes noise{50%{transform:translate(-.3%,.4%)}}
+@keyframes sweep{from{top:-2px}to{top:100%}}
+@keyframes glitch{0%{opacity:0}20%{opacity:1;transform:translateX(3px)}45%{opacity:.3;transform:translateX(-4px)}70%{opacity:.7;transform:translateX(1px)}100%{opacity:0}}
+.hidden{display:none!important}
+
+.boot{position:fixed;inset:0;z-index:100;background:#040506;display:flex;align-items:center;justify-content:center;padding:28px}
+.bootbox{width:min(760px,100%);font:12px/1.8 var(--mono);color:#aeb4b7}
+.bootmark{font:600 19px var(--mono);letter-spacing:.18em;color:var(--white);margin-bottom:28px}
+.bootline{min-height:22px}.bootline .ok{color:#bfc5c8}.bootline .warn{color:var(--amber)}
+.bootbar{height:2px;background:#1c2023;margin-top:18px;overflow:hidden}.bootbar i{display:block;width:0;height:100%;background:#b8bec1;transition:width .4s}
+.bootcode{margin-top:26px;border:1px solid var(--line);padding:18px;display:flex;gap:10px;align-items:center}
+.bootcode input{flex:1;background:#080a0c;border:1px solid #2b3034;color:var(--white);padding:10px 12px;outline:0;font-family:var(--mono);letter-spacing:.12em}
+.bootcode button{border:1px solid #363c41;background:#101316;padding:10px 16px;cursor:pointer;font:600 10px var(--mono);letter-spacing:.12em}
+.bootcode button:hover{border-color:#70777c;background:#171b1e}
+.boothint{color:#4e5559;font-size:10px;margin-top:8px}
+
+.app{position:relative;z-index:10;width:100vw;height:100vh;display:grid;grid-template-rows:54px 1fr 30px;background:linear-gradient(135deg,#060708,#090b0d 55%,#070809)}
+.topbar{border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(5,6,7,.9);backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:13px;font:600 11px var(--mono);letter-spacing:.14em}
+.brand .mark{width:8px;height:8px;border:1px solid #9da4a8;box-shadow:0 0 9px rgba(200,210,215,.25)}
+.brand small{color:var(--muted);font-weight:400}
+.topmeta{display:flex;gap:18px;color:var(--muted);font:10px var(--mono)}
+.topmeta b{color:var(--text);font-weight:500}
+.topmeta .signal{color:#aeb4b7}
+
+.layout{min-height:0;display:grid;grid-template-columns:205px minmax(0,1fr) 285px}
+.sidebar,.rightbar{min-height:0;background:rgba(6,8,9,.72)}
+.sidebar{border-right:1px solid var(--line);padding:18px 12px}
+.rightbar{border-left:1px solid var(--line);padding:18px 14px;overflow:auto}
+.navlabel,.sectionlabel{font:600 9px var(--mono);letter-spacing:.16em;color:#555d62;text-transform:uppercase}
+.nav{margin-top:12px;display:grid;gap:2px}
+.nav button{width:100%;border:0;background:transparent;text-align:left;padding:10px 11px;color:#70777c;cursor:pointer;font:500 10px var(--mono);letter-spacing:.09em;border-left:2px solid transparent}
+.nav button:hover{background:#0c0f11;color:#bfc4c7}
+.nav button.active{background:#0e1114;color:#eef0f1;border-left-color:#aab0b3}
+.nav .count{float:right;color:#555d62}.nav button.active .count{color:#aeb4b7}
+.sidebar-note{position:absolute;bottom:48px;width:180px;color:#3f4549;font:9px/1.65 var(--mono);border-top:1px solid var(--line);padding-top:12px}
+.content{min-width:0;min-height:0;overflow:auto;padding:25px 28px 32px}
+.content::-webkit-scrollbar,.rightbar::-webkit-scrollbar{width:4px}
+.content::-webkit-scrollbar-thumb,.rightbar::-webkit-scrollbar-thumb{background:#252a2e}
+
+.pagehead{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:18px}
+.kicker{font:9px var(--mono);letter-spacing:.15em;color:#5c6368;text-transform:uppercase}
+h1{margin:6px 0 0;font-size:24px;letter-spacing:-.03em;font-weight:600;color:#e8e9e9}
+.pageactions{display:flex;gap:7px}.btn{border:1px solid #2a3034;background:#0c0f11;color:#9ba1a5;padding:8px 11px;cursor:pointer;font:500 9px var(--mono);letter-spacing:.08em}.btn:hover{border-color:#596168;color:#eef0f1}.btn.danger{color:#6e7880;border-color:#374146}
+
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.metric{border:1px solid var(--line);background:rgba(12,15,17,.72);padding:12px 13px;min-height:76px}
+.metric .label{font:9px var(--mono);color:#555d62;letter-spacing:.1em}.metric strong{display:block;font:500 19px var(--mono);color:#dfe2e3;margin-top:8px}.metric .sub{font:9px var(--mono);color:#555d62;margin-top:3px}.metric.alert strong{color:#8a96a0}
+
+.grid2{display:grid;grid-template-columns:1.35fr .85fr;gap:12px}
+.panel{border:1px solid var(--line);background:rgba(10,13,15,.76);margin-bottom:12px}
+.panelhead{padding:11px 13px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.panelhead span:first-child{font:600 9px var(--mono);letter-spacing:.13em;color:#777f84}.panelhead .minor{font:9px var(--mono);color:#444b50}
+.list{display:grid}
+.row{padding:12px 13px;border-bottom:1px solid #171b1e;cursor:pointer;transition:.2s}.row:last-child{border-bottom:0}.row:hover{background:#0e1113}
+.rowtop{display:flex;justify-content:space-between;gap:10px;font:9px var(--mono);color:#555d62}.code{color:#8d959a}.status{font-size:8px;letter-spacing:.1em}.status.active{color:#b3a078}.status.closed{color:#777f84}.status.alert{color:#596970}
+.rowtitle{margin-top:5px;color:#d9dcdd;font-size:12px;font-weight:500}.rowdesc{margin-top:5px;color:#666e73;font:10px/1.5 var(--mono)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tag{border:1px solid #292f33;color:#646c71;padding:2px 5px;font:8px var(--mono)}
+.feed{font:9px/1.65 var(--mono)}.feedline{display:grid;grid-template-columns:68px 48px 1fr;gap:7px;padding:7px 11px;border-bottom:1px solid #15191c;color:#666e73}.feedline b{font-weight:400;color:#4d555a}.feedline .type{color:#8a9297}.feedline:hover{background:#0d1012}.feedline strong{font-weight:400;color:#9ba1a5}
+.signalbox{padding:13px;font:9px/1.8 var(--mono);color:#626a6f}.bar{height:3px;background:#1a1e21;margin:4px 0 10px}.bar i{display:block;height:100%;background:#858e93}.bar.amber i{background:#6c767d}.bar.red i{background:#4b5257}
+.notice{border:1px solid #342c20;background:rgba(50,40,22,.13);padding:12px;color:#8c795a;font:9px/1.6 var(--mono);margin-bottom:12px}.notice strong{display:block;color:#8a96a0;margin-bottom:4px}
+.empty{padding:32px;text-align:center;color:#4b5358;font:10px var(--mono)}
+
+.modal{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.68);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modalbox{width:min(760px,100%);max-height:88vh;overflow:auto;border:1px solid #343a3f;background:#090b0d;box-shadow:0 25px 80px rgba(0,0,0,.6)}
+.modalhead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px}.modalhead h2{font-size:15px;margin:0;color:#e5e7e8}.close{background:transparent;border:0;color:#666e73;cursor:pointer;font:18px var(--mono)}
+.modalbody{padding:18px}.docgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}.field{border:1px solid #1d2226;padding:9px}.field label{display:block;font:8px var(--mono);color:#4f575c;letter-spacing:.1em;margin-bottom:5px}.field span{font:10px var(--mono);color:#b3b8bb}.prose{white-space:pre-wrap;color:#9da4a8;font:11px/1.75 var(--mono);border-top:1px solid var(--line);padding-top:15px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.modalfoot{border-top:1px solid var(--line);padding:10px 17px;color:#464e53;font:8px var(--mono)}
+
+.toast{position:fixed;right:20px;bottom:48px;z-index:130;width:min(380px,calc(100vw - 40px));border:1px solid #30363b;background:#0b0e10;box-shadow:0 15px 50px rgba(0,0,0,.5);padding:12px;transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s}.toast.show{transform:none;opacity:1}.toast .t{font:600 9px var(--mono);color:#aeb4b7;letter-spacing:.1em}.toast .m{font:9px/1.5 var(--mono);color:#697176;margin-top:5px}
+.footer{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#4f575c;font:8px var(--mono);letter-spacing:.07em;background:#060708}.footer b{font-weight:400;color:#777f84}
+
+@media(max-width:1000px){.layout{grid-template-columns:180px 1fr}.rightbar{display:none}.metrics{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:700px){body{overflow:auto}.app{height:auto;min-height:100vh;grid-template-rows:54px auto 30px}.layout{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:8px}.nav{display:flex;overflow:auto}.nav button{min-width:max-content;border-left:0;border-bottom:2px solid transparent}.nav button.active{border-left:0;border-bottom-color:#aab0b3}.sidebar-note{display:none}.content{padding:18px 12px 25px}.topmeta{display:none}.metrics{grid-template-columns:1fr 1fr}.docgrid{grid-template-columns:1fr}h1{font-size:20px}.pageactions{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style>
+
+<style id="enhanced-russian-ui">
+.status{font-weight:600}
+.content,.sidebar,.rightbar{position:relative;z-index:1}
+.row:after{content:"";display:block;height:1px;width:0;background:#70777c;opacity:.18;transition:width .5s var(--ease)}
+.row:hover:after{width:100%}
+.terminal-caret{display:inline-block;width:5px;height:10px;background:#9ca4a8;margin-left:4px;animation:caret 1s steps(2) infinite;vertical-align:-1px}
+@keyframes caret{50%{opacity:0}}
+</style>
+
+<style id="boot-overhaul">
+.boot{overflow:hidden;background:#020304;color:#d9dddf;isolation:isolate}
+.boot canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.16}
+.bootScan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 3px 4px);mix-blend-mode:screen;opacity:.55}
+.bootScan:before{content:"";position:absolute;left:0;right:0;height:1px;background:rgba(220,230,235,.18);box-shadow:0 0 16px rgba(220,230,235,.08);animation:bootSweep 4.8s linear infinite}
+.bootNoise{position:absolute;inset:-20%;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:bootNoise .18s steps(2) infinite}
+.bootVignette{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent 25%,rgba(0,0,0,.5) 75%,#000 100%)}
+.bootFrame{position:relative;width:min(1120px,92vw);height:min(720px,88vh);border:1px solid #24292d;background:rgba(3,5,6,.72);box-shadow:0 0 0 1px rgba(255,255,255,.015),0 40px 140px rgba(0,0,0,.7);display:flex;flex-direction:column;overflow:hidden}
+.bootFrame:before,.bootFrame:after{content:"";position:absolute;pointer-events:none}
+.bootFrame:before{inset:9px;border:1px solid rgba(255,255,255,.025)}
+.bootFrame:after{left:0;right:0;top:0;height:100%;background:linear-gradient(90deg,transparent 0 49.9%,rgba(255,255,255,.012) 50%,transparent 50.1%);opacity:.3}
+.bootCorner{position:absolute;width:18px;height:18px;border-color:#697176;z-index:2}
+.bootCorner.tl{left:9px;top:9px;border-left:1px solid;border-top:1px solid}.bootCorner.tr{right:9px;top:9px;border-right:1px solid;border-top:1px solid}
+.bootCorner.bl{left:9px;bottom:9px;border-left:1px solid;border-bottom:1px solid}.bootCorner.br{right:9px;bottom:9px;border-right:1px solid;border-bottom:1px solid}
+.bootHeader{height:66px;flex:none;border-bottom:1px solid #1d2226;padding:0 28px;display:flex;align-items:center;justify-content:space-between;background:rgba(8,10,12,.65)}
+.bootLogo{display:flex;align-items:center;gap:13px}.bootLogoMark{width:11px;height:11px;border:1px solid #aeb4b8;box-shadow:0 0 12px rgba(200,210,215,.18);animation:logoPulse 2.2s ease-in-out infinite}
+.bootAgency{font:600 12px var(--mono);letter-spacing:.16em;color:#e2e5e6}.bootSub{font:8px var(--mono);letter-spacing:.12em;color:#555d62;margin-top:4px}
+.bootTelemetry{display:flex;gap:18px;color:#4e565b;font:8px var(--mono)}.bootTelemetry b{color:#899197;font-weight:500}
+.bootCenter{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px clamp(22px,6vw,80px);max-width:100%;z-index:1}
+.bootStatusLine{font:9px var(--mono);letter-spacing:.16em;color:#6e777d}.pulseDot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#9aa2a6;margin-right:8px;box-shadow:0 0 10px rgba(200,210,215,.3);animation:dotPulse 1s infinite}
+.bootTitle{font:600 clamp(30px,5vw,58px)/1 var(--mono);letter-spacing:.04em;color:#e5e7e8;margin-top:20px;position:relative;display:inline-block;text-shadow:0 0 24px rgba(210,220,225,.05)}
+.bootTitle.glitching{animation:titleJitter .12s steps(2)}
+.bootTitle.glitching:before,.bootTitle.glitching:after{content:attr(data-text);position:absolute;left:0;top:0;overflow:hidden;clip-path:inset(0 0 45% 0);opacity:.7}
+.bootTitle.glitching:before{transform:translateX(-3px);color:#b8c2c7}.bootTitle.glitching:after{transform:translateX(3px);color:#7f8a90;clip-path:inset(55% 0 0 0)}
+.bootSubtitle{font:11px var(--mono);color:#5f686e;margin-top:11px}
+.bootHex{font:9px var(--mono);color:#3e464b;letter-spacing:.12em;margin-top:18px;min-height:13px}
+.bootProgressWrap{margin-top:30px;width:min(700px,100%)}.bootProgressMeta{display:flex;justify-content:space-between;font:8px var(--mono);color:#586167;margin-bottom:7px}
+.bootProgress{height:3px;background:#15191c;position:relative;overflow:hidden}.bootProgress i{display:block;width:0;height:100%;background:#aeb5b8;box-shadow:0 0 12px rgba(210,220,225,.2);transition:width .18s linear}.bootProgress b{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 12px,rgba(255,255,255,.18) 12px 13px);animation:progressNoise .45s linear infinite}
+.bootConsole{width:min(780px,100%);height:170px;margin-top:24px;border-top:1px solid #171c20;padding-top:10px;overflow:hidden;font:9px/1.8 var(--mono);color:#50595f;mask-image:linear-gradient(to bottom,black 70%,transparent)}
+.bootLine{white-space:pre;display:block}.bootLine .good{color:#788288}.bootLine .warn{color:#757f87}.bootLine .fault{color:#5a6269}.bootLine .noise{color:#4a5257}
+.bootAuth{margin-top:20px;width:min(700px,100%);border:1px solid #2b3135;background:rgba(10,13,15,.84);padding:13px}.authLabel{font:8px var(--mono);letter-spacing:.12em;color:#858d92;margin-bottom:10px}.authRow{display:flex;align-items:center}.authPrefix{font:10px var(--mono);color:#555d62;padding:10px 0;margin-right:8px}.authRow input{min-width:0;flex:1;background:#07090a;border:1px solid #2a3034;color:#e3e6e7;padding:10px 11px;outline:none;font:10px var(--mono);letter-spacing:.1em}.authRow input:focus{border-color:#6c7479;box-shadow:0 0 0 1px rgba(160,170,175,.06)}.authRow button{border:1px solid #3b4247;background:#111518;color:#c4c9cb;padding:10px 14px;margin-left:7px;cursor:pointer;font:600 9px var(--mono);letter-spacing:.08em}.authRow button:hover{background:#181d20;border-color:#7b8388}.authHint{font:8px var(--mono);color:#444c51;margin-top:8px}
+.bootFooter{height:32px;flex:none;border-top:1px solid #1d2226;padding:0 22px;display:flex;align-items:center;justify-content:space-between;color:#454d52;font:8px var(--mono);letter-spacing:.08em;background:rgba(5,7,8,.75)}
+.bootFooter span:nth-child(2){color:#6c7479}
+.bootFooter span:nth-child(2):before{content:"● ";color:#8c9499;animation:dotPulse 1.1s infinite}
+@keyframes bootSweep{from{top:-1px}to{top:100%}}@keyframes bootNoise{50%{transform:translate(1.5%,-1%)}}@keyframes logoPulse{50%{box-shadow:0 0 18px rgba(200,210,215,.4)}}@keyframes dotPulse{50%{opacity:.25;transform:scale(.65)}}@keyframes titleJitter{0%{transform:translate(0)}25%{transform:translate(-3px,1px)}50%{transform:translate(3px,-1px)}75%{transform:translate(-1px,0)}100%{transform:translate(0)}}@keyframes progressNoise{to{transform:translateX(13px)}}
+@media(max-width:700px){.bootFrame{width:96vw;height:92vh}.bootHeader{padding:0 15px}.bootTelemetry span:not(:last-child){display:none}.bootCenter{padding:25px 18px}.bootConsole{height:130px}.bootFooter{padding:0 12px;font-size:7px}.bootFooter span:nth-child(2){display:none}.authRow{flex-wrap:wrap}.authPrefix{width:100%;padding-bottom:4px}.authRow input{width:100%;flex:auto}.authRow button{margin-left:0;margin-top:7px;width:100%}}
+</style>
+
+<style id="legacy-text-layout">
+.legacy-grid{display:grid;gap:12px}.legacy-panel{margin-bottom:0}.legacy-content{padding:14px 16px;color:#aab1b5;font:10px/1.8 var(--mono)}.legacy-content .section-block{border:0;background:transparent;margin:0}.legacy-content .block-header{display:none}.legacy-content .block-body{padding:0}.legacy-content .record{display:grid;grid-template-columns:58px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #1b2024}.legacy-content .record:last-child{border-bottom:0}.legacy-content .record__label{margin:0;color:#7f888e;font:600 9px var(--mono)}.legacy-content .record__value{margin:0;color:#aab1b5;font:10px/1.8 var(--mono)}.legacy-content .record__value strong{color:#d3d7d9}.legacy-content .highlight{color:#c2c8cb}.legacy-content .warn{color:#7b868e}.legacy-content .danger{color:#606970}.legacy-content .section{margin:0}.legacy-content .section__body{display:block}.legacy-content .prose{color:#aab1b5}
+</style>
+
+<style id="spmg-document-animations-only">
+/* =========================================================
+   L.A.S. DOCUMENT — VISUAL EFFECTS ONLY
+   No content | structure | interaction changes.
+   ========================================================= */
+
+.legacy-panel{
+  position:relative;
+  overflow:hidden;
+  transition:
+    border-color .28s ease,
+    background .28s ease,
+    box-shadow .28s ease,
+    transform .28s cubic-bezier(.2,.8,.2,1);
+}
+
+.legacy-panel::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:0;
+  bottom:0;
+  width:1px;
+  background:rgba(210,220,225,0);
+  transition:background .28s ease, box-shadow .28s ease;
+  pointer-events:none;
+}
+
+.legacy-panel:hover{
+  border-color:#2b3136;
+  background:rgba(11,14,16,.82);
+  box-shadow:0 8px 32px rgba(0,0,0,.16);
+}
+
+.legacy-panel:hover::before{
+  background:rgba(180,190,195,.28);
+  box-shadow:0 0 12px rgba(190,200,205,.08);
+}
+
+.legacy-panel .panelhead{
+  position:relative;
+  overflow:hidden;
+  transition:background .25s ease;
+}
+
+.legacy-panel .panelhead::after{
+  content:"";
+  position:absolute;
+  left:-25%;
+  top:0;
+  width:25%;
+  height:100%;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    rgba(220,225,228,.045),
+    transparent
+  );
+  transform:skewX(-18deg);
+  transition:left .65s ease;
+  pointer-events:none;
+}
+
+.legacy-panel:hover .panelhead::after{
+  left:125%;
+}
+
+.legacy-panel .panelhead span:first-child{
+  transition:color .22s ease, letter-spacing .22s ease;
+}
+
+.legacy-panel:hover .panelhead span:first-child{
+  color:#aeb5b9;
+  letter-spacing:.145em;
+}
+
+/* Individual document entries: hover only, never clickable/collapsible. */
+.legacy-content .record{
+  position:relative;
+  transition:
+    background .22s ease,
+    border-color .22s ease,
+    padding-left .22s ease,
+    transform .22s ease;
+}
+
+.legacy-content .record::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:10px;
+  bottom:10px;
+  width:1px;
+  background:rgba(190,200,205,0);
+  box-shadow:0 0 0 rgba(190,200,205,0);
+  transition:background .22s ease, box-shadow .22s ease;
+  pointer-events:none;
+}
+
+.legacy-content .record:hover{
+  background:rgba(255,255,255,.018);
+  padding-left:5px;
+  transform:translateX(2px);
+}
+
+.legacy-content .record:hover::before{
+  background:rgba(180,190,195,.25);
+  box-shadow:0 0 10px rgba(180,190,195,.08);
+}
+
+.legacy-content .record__label{
+  transition:
+    color .2s ease,
+    text-shadow .2s ease;
+}
+
+.legacy-content .record:hover .record__label{
+  color:#aeb5b9;
+  text-shadow:0 0 10px rgba(210,220,225,.08);
+}
+
+.legacy-content .record__value{
+  transition:color .2s ease;
+}
+
+.legacy-content .record:hover .record__value{
+  color:#b4bbbf;
+}
+
+/* Existing highlighted/warning text gets a restrained response. */
+.legacy-content .record:hover .highlight{
+  text-shadow:0 0 9px rgba(195,205,210,.08);
+}
+
+.legacy-content .record:hover .warn{
+  text-shadow:0 0 9px rgba(139,152,161,0.08);
+}
+
+.legacy-content .record:hover .danger{
+  text-shadow:0 0 9px rgba(89,98,104,0.08);
+}
+
+/* Entrance animation for document panels only. */
+@keyframes spmgPanelIn{
+  from{
+    opacity:0;
+    transform:translateY(7px);
+  }
+  to{
+    opacity:1;
+    transform:none;
+  }
+}
+
+.legacy-grid .legacy-panel{
+  animation:spmgPanelIn .42s var(--ease) both;
+}
+
+.legacy-grid .legacy-panel:nth-child(2){animation-delay:.035s}
+.legacy-grid .legacy-panel:nth-child(3){animation-delay:.07s}
+.legacy-grid .legacy-panel:nth-child(4){animation-delay:.105s}
+.legacy-grid .legacy-panel:nth-child(5){animation-delay:.14s}
+.legacy-grid .legacy-panel:nth-child(6){animation-delay:.175s}
+.legacy-grid .legacy-panel:nth-child(7){animation-delay:.21s}
+.legacy-grid .legacy-panel:nth-child(8){animation-delay:.245s}
+.legacy-grid .legacy-panel:nth-child(9){animation-delay:.28s}
+.legacy-grid .legacy-panel:nth-child(10){animation-delay:.315s}
+.legacy-grid .legacy-panel:nth-child(11){animation-delay:.35s}
+.legacy-grid .legacy-panel:nth-child(12){animation-delay:.385s}
+.legacy-grid .legacy-panel:nth-child(13){animation-delay:.42s}
+
+/* Keep document text selection and normal clicking completely normal. */
+.legacy-content,
+.legacy-content .record,
+.legacy-content .record__label,
+.legacy-content .record__value{
+  user-select:text;
+  cursor:text;
+}
+
+@media(prefers-reduced-motion:reduce){
+  .legacy-grid .legacy-panel,
+  .legacy-panel,
+  .legacy-content .record{
+    animation:none!important;
+    transition:none!important;
+  }
+}
+</style>
+
+
+<style id="spmg-sidebar-final-fix">
+/* Sidebar: one fixed row geometry for every item, including long titles. */
+.nav{
+  width:100%;
+  min-width:0;
+}
+.nav button{
+  position:relative !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  min-width:0 !important;
+  height:34px !important;
+  padding:10px 38px 10px 11px !important;
+  margin:0 !important;
+  white-space:nowrap !important;
+  overflow:hidden !important;
+  text-overflow:clip !important;
+  float:none !important;
+}
+.nav button .count{
+  position:absolute !important;
+  right:11px !important;
+  top:10px !important;
+  width:20px !important;
+  margin:0 !important;
+  padding:0 !important;
+  float:none !important;
+  text-align:right !important;
+  line-height:14px !important;
+}
+/* The long 08 title gets the exact same left edge and row height. */
+.nav button[data-page="punishments"]{
+  padding-left:11px !important;
+  padding-right:38px !important;
+  transform:none !important;
+}
+</style>
+
+
+<style id="spmg-green-polish-v7">
+:root{
+ --spmg-green:#53636b;
+ --spmg-green-line:rgba(143,168,181,.24);
+}
+.nav button.active{
+ border-left-color:var(--spmg-green)!important;
+ color:#6e7880!important;
+ background:linear-gradient(90deg,rgba(36,39,41,0.08),transparent 72%)!important;
+ box-shadow:inset 8px 0 22px rgba(143,168,181,.035);
+}
+.nav button:hover{
+ color:#596168!important;
+ background:linear-gradient(90deg,rgba(36,39,41,0.045),transparent 75%)!important;
+ transform:translateX(2px);
+}
+.legacy-panel,.panel,.nav button{
+ transition:background .25s ease,border-color .25s ease,box-shadow .3s ease,transform .22s ease,color .22s ease;
+}
+.legacy-panel:hover{
+ border-color:var(--spmg-green-line);
+ box-shadow:0 10px 34px rgba(0,0,0,.18),0 0 22px rgba(143,168,181,.035);
+}
+.legacy-panel .panelhead{position:relative}
+.legacy-panel .panelhead::before{
+ content:"";position:absolute;left:-15%;top:0;width:14%;height:1px;
+ background:var(--spmg-green);opacity:0;
+ box-shadow:0 0 9px rgba(56,61,65,0.35);pointer-events:none;
+}
+.legacy-panel:hover .panelhead::before{
+ opacity:.42;animation:spmgScan .9s ease-out forwards;
+}
+@keyframes spmgScan{from{left:-15%}to{left:115%}}
+.legacy-content .record:hover::before{
+ background:var(--spmg-green)!important;
+ box-shadow:0 0 10px rgba(56,61,65,0.18)!important;
+}
+.legacy-content .record:hover .record__label{color:#596168!important}
+@keyframes spmgMicroIn{
+ 0%{opacity:.82;transform:translateY(3px)}55%{opacity:1}100%{opacity:1;transform:none}
+}
+main,.content,.page{animation:spmgMicroIn .32s ease-out both}
+body::after{
+ content:"";position:fixed;inset:0;pointer-events:none;z-index:9998;
+ background:repeating-linear-gradient(0deg,transparent 0,transparent 3px,rgba(143,168,181,.012) 4px);
+ opacity:.42;mix-blend-mode:screen;
+}
+::selection{background:rgba(143,168,181,.22);color:#d6e9da}
+</style>
+
+
+<style id="spmg-user-polish">
+/* Very subtle green cast across the overall interface, keeping the existing dark style. */
+html, body{
+  background:
+    radial-gradient(circle at 50% 18%, rgba(36,39,41,0.035), transparent 58%),
+    var(--bg);
+}
+.app{
+  background:
+    radial-gradient(circle at 50% 12%, rgba(36,39,41,0.035), transparent 55%),
+    linear-gradient(135deg,#060708,#090b0d 55%,#070809);
+}
+
+/* Document numbering: the text starts after the actual label width,
+   rather than after a fixed column. This prevents long labels from colliding. */
+.legacy-content .record{
+  grid-template-columns:max-content minmax(0,1fr);
+  column-gap:18px;
+  align-items:start;
+}
+.legacy-content .record__label{
+  white-space:nowrap;
+}
+.legacy-content .record__value{
+  min-width:0;
+}
+
+@media(max-width:700px){
+  .legacy-content .record{
+    grid-template-columns:max-content minmax(0,1fr);
+    column-gap:14px;
+  }
+}
+</style>
+
+<style id="norm-table-v9">.norm-table-wrap{width:100%;overflow-x:auto;margin:0 0 18px;border:1px solid rgba(143,168,181,.20);background:rgba(8,4,5,.56);box-shadow:0 0 26px rgba(66,72,76,0.035)}.norm-table{width:100%;min-width:900px;border-collapse:collapse;table-layout:fixed;font:11px/1.35 var(--mono);color:var(--text)}.norm-table th{padding:10px 8px;text-align:center;font-weight:500;letter-spacing:.035em;color:#74848b;background:linear-gradient(180deg,rgba(143,168,181,.11),rgba(23,25,26,0.06));border:1px solid rgba(143,168,181,.18)}.norm-table td{padding:8px;vertical-align:middle;border:1px solid rgba(143,168,181,.12);transition:background .2s ease,color .2s ease}.norm-table tbody tr{transition:background .2s ease}.norm-table tbody tr:hover{background:rgba(143,168,181,.045)}.norm-table tbody tr:hover td{border-color:rgba(143,168,181,.20)}.norm-table .rank-name{font-weight:600;white-space:nowrap;color:#b8cdbb}.norm-table .rank-limit{text-align:center;font-weight:600;color:#8e9ba5}.norm-table td:nth-child(2),.norm-table td:nth-child(3),.norm-table td:nth-child(4),.norm-table td:nth-child(6),.norm-table td:nth-child(7){text-align:center}.norm-table .rank-recruit .rank-name,.norm-table .rank-operator .rank-name{color:#53636b}.norm-table .rank-specialist .rank-name,.norm-table .rank-corporal .rank-name{color:#8b97a1}.norm-table .rank-sergeant .rank-name,.norm-table .rank-master .rank-name{color:#95a3ad}.norm-table .rank-junior .rank-name,.norm-table .rank-lieutenant .rank-name,.norm-table .rank-senior .rank-name{color:#8db7df}.norm-table .rank-curator .rank-name{color:#74848b}@media(max-width:900px){.norm-table{min-width:820px}.norm-table th,.norm-table td{padding:7px 6px}}</style>
+
+<style id="spmg-norm-v10-design">
+:root{
+  --spmg-bg:#0a0c0e;
+  --spmg-panel:#12080a;
+  --spmg-panel2:#170b0d;
+  --spmg-line:rgba(143,168,181,.20);
+  --spmg-line-strong:rgba(143,168,181,.38);
+  --spmg-text:#d5e2d8;
+  --spmg-muted:#5f676e;
+  --spmg-green:#b7c1c6;
+  --spmg-green-bright:#d7d9da;
+  --spmg-green-deep:#41474b;
+}
+html,body{
+  background:
+    radial-gradient(circle at 18% 15%,rgba(143,168,181,.055),transparent 35%),
+    radial-gradient(circle at 82% 80%,rgba(48,53,56,0.04),transparent 40%),
+    #0a0c0e !important;
+  color:var(--spmg-text) !important;
+}
+.app{
+  background:
+    radial-gradient(circle at 50% 10%,rgba(102,111,118,0.055),transparent 52%),
+    linear-gradient(135deg,#0a0506,#110709 55%,#0a0c0e) !important;
+}
+.topbar,.sidebar,.rightbar,.footer{
+  border-color:var(--spmg-line) !important;
+}
+.pagehead .kicker,.sectionlabel,.navlabel{
+  color:#6e7880 !important;
+}
+.pagehead h1,.brand>span:nth-child(2){
+  color:#d6e8da !important;
+}
+.panel{
+  border-color:var(--spmg-line) !important;
+  background:linear-gradient(145deg,rgba(18,7,9,.92),rgba(11,5,6,.82)) !important;
+}
+.nav button.active{
+  color:var(--spmg-green-bright) !important;
+  border-left-color:var(--spmg-green) !important;
+  background:linear-gradient(90deg,rgba(93,101,108,0.12),transparent 78%) !important;
+}
+.signalbox,.notice,.feed{
+  border-color:var(--spmg-line) !important;
+}
+
+/* Table: more like a classified data console than a plain HTML table. */
+.norm-table-wrap{
+  position:relative;
+  margin:0 0 24px !important;
+  border:1px solid var(--spmg-line-strong) !important;
+  background:
+    linear-gradient(180deg,rgba(108,118,125,0.035),transparent 22%),
+    rgba(10,3,4,.72) !important;
+  box-shadow:
+    0 0 0 1px rgba(143,168,181,.035),
+    0 16px 50px rgba(0,0,0,.22),
+    0 0 34px rgba(143,168,181,.05) !important;
+}
+.norm-table-wrap::before{
+  content:"НОРМАТИВЫ | ДОПУСК";
+  display:block;
+  padding:8px 12px;
+  border-bottom:1px solid var(--spmg-line);
+  color:#4b565c;
+  font:9px var(--mono);
+  letter-spacing:.16em;
+  background:rgba(143,168,181,.035);
+}
+.norm-table{
+  min-width:920px !important;
+  font:10px/1.4 var(--mono) !important;
+}
+.norm-table th{
+  padding:12px 9px !important;
+  color:#596168 !important;
+  text-transform:uppercase;
+  letter-spacing:.07em !important;
+  background:
+    linear-gradient(180deg,rgba(91,100,106,0.15),rgba(14,16,17,0.14)) !important;
+  border-color:var(--spmg-line) !important;
+}
+.norm-table td{
+  padding:9px 8px !important;
+  border-color:rgba(143,168,181,.105) !important;
+  background:rgba(11,4,5,.22);
+}
+.norm-table tbody tr{
+  position:relative;
+  transition:transform .2s ease,background .22s ease,box-shadow .22s ease !important;
+}
+.norm-table tbody tr:hover{
+  background:rgba(104,114,121,0.065) !important;
+  transform:translateX(2px);
+  box-shadow:inset 3px 0 0 rgba(130,142,151,0.55);
+}
+.norm-table tbody tr:hover td{
+  border-color:rgba(130,142,151,0.22) !important;
+}
+.norm-table .rank-name{
+  color:#c6dccb !important;
+  text-shadow:0 0 10px rgba(116,126,134,0.035);
+}
+.norm-table .rank-limit{
+  color:#596168 !important;
+}
+.norm-table .rank-recruit .rank-name,
+.norm-table .rank-operator .rank-name,
+.norm-table .rank-curator .rank-name{
+  color:var(--spmg-green-bright) !important;
+}
+.norm-table .rank-specialist .rank-name,
+.norm-table .rank-corporal .rank-name,
+.norm-table .rank-sergeant .rank-name,
+.norm-table .rank-master .rank-name{
+  color:#d7c4a0 !important;
+}
+.norm-table .rank-junior .rank-name,
+.norm-table .rank-lieutenant .rank-name,
+.norm-table .rank-senior .rank-name{
+  color:#99a7b1 !important;
+}
+
+/* Small animated signal line over the table. */
+.norm-table-wrap::after{
+  content:"";
+  position:absolute;
+  top:38px;
+  left:-15%;
+  width:14%;
+  height:1px;
+  background:var(--spmg-green);
+  opacity:.0;
+  box-shadow:0 0 12px rgba(121,132,140,0.35);
+  pointer-events:none;
+}
+.norm-table-wrap:hover::after{
+  opacity:.5;
+  animation:normSweep 1.15s ease-out forwards;
+}
+@keyframes normSweep{from{left:-15%}to{left:115%}}
+
+/* Dedicated sections below the table. */
+.norm-section-title{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px;
+  margin:24px 0 12px;
+  padding:10px 12px;
+  border-left:2px solid var(--spmg-green);
+  border-top:1px solid rgba(121,133,141,0.12);
+  border-bottom:1px solid rgba(121,133,141,0.12);
+  background:linear-gradient(90deg,rgba(143,168,181,.055),transparent 75%);
+}
+.norm-section-title span{
+  font:600 12px var(--mono);
+  letter-spacing:.13em;
+  color:#cce5d1;
+}
+.norm-section-title small{
+  font:9px var(--mono);
+  letter-spacing:.08em;
+  color:#606970;
+}
+.norm-cards{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.norm-card{
+  display:flex;
+  gap:12px;
+  padding:14px;
+  border:1px solid var(--spmg-line);
+  background:rgba(18,6,8,.65);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.norm-card:hover{
+  transform:translateY(-2px);
+  border-color:var(--spmg-line-strong);
+  box-shadow:0 10px 28px rgba(41,44,47,0.12);
+}
+.norm-card-code{
+  color:var(--spmg-green);
+  font:10px var(--mono);
+  opacity:.75;
+}
+.norm-card strong{
+  display:block;
+  color:#cce4d1;
+  font:600 11px var(--mono);
+  letter-spacing:.06em;
+}
+.norm-card p{
+  margin:6px 0 0;
+  color:#737d85;
+  font:11px/1.5 var(--mono);
+}
+.ab-intro{
+  padding:14px 16px;
+  border:1px solid var(--spmg-line);
+  background:linear-gradient(120deg,rgba(74,81,86,0.055),rgba(12,5,6,.5));
+  position:relative;
+  overflow:hidden;
+}
+.ab-intro::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent,rgba(130,142,151,0.045),transparent);
+  transform:translateX(-100%);
+  animation:abScan 5s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes abScan{50%{transform:translateX(100%)}100%{transform:translateX(100%)}}
+.ab-terminal{
+  margin-bottom:9px;
+  color:#8b97a1;
+  font:9px var(--mono);
+  letter-spacing:.1em;
+}
+.ab-dot{
+  display:inline-block;
+  width:5px;height:5px;border-radius:50%;
+  background:var(--spmg-green);
+  box-shadow:0 0 10px rgba(121,132,140,0.55);
+  animation:abPulse 1.7s ease-in-out infinite;
+}
+@keyframes abPulse{50%{opacity:.35;transform:scale(.7)}}
+.ab-intro p{
+  margin:7px 0 0;
+  color:#aebdb2;
+  font:11px/1.65 var(--mono);
+}
+.ab-intro .ab-warning{
+  color:#97a5af;
+  border-left:1px solid rgba(130,142,151,0.32);
+  padding-left:10px;
+}
+.ab-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-top:10px;
+}
+.ab-card{
+  display:flex;
+  gap:13px;
+  padding:14px;
+  border:1px solid rgba(143,168,181,.16);
+  background:rgba(14,5,7,.7);
+  transition:transform .22s ease,border-color .22s ease,background .22s ease;
+}
+.ab-card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(130,142,151,0.36);
+  background:rgba(28,10,13,.78);
+}
+.ab-card-wide{grid-column:1/-1}
+.ab-value{
+  flex:0 0 58px;
+  color:var(--spmg-green-bright);
+  font:600 15px var(--mono);
+  letter-spacing:-.03em;
+}
+.ab-card strong{
+  display:block;
+  color:#cce4d1;
+  font:600 10px var(--mono);
+  letter-spacing:.07em;
+  text-transform:uppercase;
+}
+.ab-card small{
+  display:block;
+  margin-top:6px;
+  color:#424c52;
+  font:10px/1.55 var(--mono);
+}
+.shop-title{margin-top:28px}
+.ab-shop{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.shop-card{
+  position:relative;
+  overflow:hidden;
+  padding:15px;
+  border:1px solid rgba(143,168,181,.17);
+  background:
+    linear-gradient(145deg,rgba(17,19,20,0.68),rgba(11,4,5,.86));
+  transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.shop-card::before{
+  content:"";
+  position:absolute;
+  top:0;left:-100%;
+  width:70%;height:1px;
+  background:var(--spmg-green);
+  box-shadow:0 0 12px rgba(127,139,147,0.25);
+  transition:left .5s ease;
+}
+.shop-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(130,142,151,0.36);
+  box-shadow:0 14px 32px rgba(33,36,38,0.14);
+}
+.shop-card:hover::before{left:100%}
+.shop-top{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:15px;
+  font:9px var(--mono);
+}
+.shop-id{color:#30383d}
+.shop-cost{color:#919ea8}
+.shop-card h3{
+  margin:0 0 9px;
+  color:#cfe5d3;
+  font:600 11px var(--mono);
+  letter-spacing:.08em;
+}
+.shop-card p{
+  margin:6px 0;
+  color:#a9bcae;
+  font:10px/1.55 var(--mono);
+}
+.shop-card small{
+  display:block;
+  margin-top:10px;
+  color:#626b72;
+  font:9px/1.6 var(--mono);
+}
+.shop-card em{color:#909da7}
+.shop-card strong{color:#a1b0bb}
+
+@media(max-width:900px){
+  .norm-cards,.ab-shop{grid-template-columns:1fr}
+  .ab-card-wide{grid-column:auto}
+}
+@media(max-width:700px){
+  .ab-grid{grid-template-columns:1fr}
+  .norm-section-title{align-items:flex-start;flex-direction:column;gap:5px}
+}
+</style>
+
+
+<style id="spmg-full-green-shell-v11">
+:root{
+  --shell-green-0:#080a0c;
+  --shell-green-1:#0d1013;
+  --shell-green-2:#15080a;
+  --shell-green-3:#171b1e;
+  --shell-green-line:rgba(143,168,181,.18);
+  --shell-green-line-strong:rgba(143,168,181,.30);
+}
+
+/* Entire application shell */
+html,body{
+  background:
+    radial-gradient(circle at 14% 20%,rgba(91,100,106,0.065),transparent 31%),
+    radial-gradient(circle at 88% 76%,rgba(66,72,77,0.052),transparent 36%),
+    linear-gradient(135deg,#080a0c,#120709 48%,#0d0506) !important;
+}
+
+/* Left navigation: remove the remaining pure-black look. */
+.sidebar,
+aside.sidebar,
+.leftbar,
+#sidebar{
+  background:
+    linear-gradient(180deg,rgba(22,8,10,.96),rgba(12,4,5,.98)) !important;
+  border-color:var(--shell-green-line) !important;
+  box-shadow:
+    inset -1px 0 0 rgba(143,168,181,.055),
+    inset 0 0 50px rgba(63,69,73,0.035) !important;
+}
+
+/* Top/header shell */
+.topbar,
+header.topbar,
+.header,
+#topbar{
+  background:
+    linear-gradient(180deg,rgba(20,8,10,.96),rgba(13,5,6,.94)) !important;
+  border-color:var(--shell-green-line) !important;
+  box-shadow:0 1px 0 rgba(143,168,181,.035) !important;
+}
+
+/* Right-side information/utility area */
+.rightbar,
+aside.rightbar,
+#rightbar{
+  background:
+    linear-gradient(180deg,rgba(19,7,9,.95),rgba(11,4,5,.98)) !important;
+  border-color:var(--shell-green-line) !important;
+  box-shadow:inset 1px 0 0 rgba(143,168,181,.035) !important;
+}
+
+/* Footer/status strip */
+.footer,
+footer,
+.statusbar,
+#footer{
+  background:
+    linear-gradient(180deg,rgba(18,7,9,.96),rgba(10,4,5,.98)) !important;
+  border-color:var(--shell-green-line) !important;
+}
+
+/* Sidebar text gets a green-terminal tint while staying restrained. */
+.nav button{
+  color:#667077 !important;
+  background:transparent !important;
+}
+.nav button:hover{
+  color:#95a3ad !important;
+  background:linear-gradient(90deg,rgba(94,103,109,0.065),transparent 82%) !important;
+}
+.nav button.active{
+  color:#a1afba !important;
+  background:linear-gradient(90deg,rgba(143,168,181,.12),transparent 82%) !important;
+  border-left-color:#b7c1c6 !important;
+}
+
+/* Brand/kicker/status text */
+.brand,
+.kicker,
+.minor,
+.meta,
+.footer,
+.status,
+.signal{
+  color:#69737a !important;
+}
+
+/* Small separators and borders throughout the shell. */
+.sidebar hr,
+.rightbar hr,
+.topbar hr,
+.footer hr{
+  border-color:var(--shell-green-line) !important;
+}
+
+/* Keep the existing noise/scan effects, but give them the same green atmosphere. */
+#scan{
+  background:repeating-linear-gradient(
+    0deg,
+    transparent 0 5px,
+    rgba(143,168,181,.014) 5px 6px
+  ) !important;
+}
+</style>
+
+
+<style id="spmg-boot-green-v12">
+/* =========================================================
+   OPERATOR ACCESS BOOT | GREEN SYSTEM SKIN
+   Visual recolor only — boot logic and effects untouched.
+   ========================================================= */
+.boot{
+  background:
+    radial-gradient(circle at 50% 45%,rgba(75,82,87,0.1),transparent 48%),
+    radial-gradient(circle at 12% 85%,rgba(53,58,62,0.07),transparent 35%),
+    linear-gradient(135deg,#070203,#100507 52%,#07090b) !important;
+  color:#bdd3c2 !important;
+}
+
+.bootFrame{
+  border-color:rgba(122,133,142,0.3) !important;
+  background:
+    linear-gradient(145deg,rgba(18,5,7,.84),rgba(8,2,3,.78)) !important;
+  box-shadow:
+    0 0 0 1px rgba(116,126,134,0.045),
+    0 40px 140px rgba(0,0,0,.78),
+    0 0 70px rgba(63,69,73,0.055) !important;
+}
+.bootFrame:before{
+  border-color:rgba(130,142,151,0.075) !important;
+}
+.bootFrame:after{
+  background:linear-gradient(
+    90deg,
+    transparent 0 49.9%,
+    rgba(119,129,137,0.026) 50%,
+    transparent 50.1%
+  ) !important;
+}
+
+.bootCorner{
+  border-color:#707a82 !important;
+  opacity:.72;
+  box-shadow:0 0 10px rgba(109,119,127,0.08);
+}
+
+.bootHeader{
+  border-bottom-color:rgba(143,168,181,.17) !important;
+  background:rgba(19,5,7,.68) !important;
+}
+.bootLogoMark{
+  border-color:#8e9ba5 !important;
+  box-shadow:0 0 12px rgba(120,131,139,0.2) !important;
+}
+.bootAgency{
+  color:#d9eadc !important;
+  text-shadow:0 0 18px rgba(56,61,65,0.08);
+}
+.bootSub{
+  color:#394349 !important;
+}
+.bootTelemetry{
+  color:#51595e !important;
+}
+.bootTelemetry b{
+  color:#828e96 !important;
+}
+
+.bootStatusLine{
+  color:#4b565c !important;
+}
+.pulseDot{
+  background:#88949e !important;
+  box-shadow:0 0 12px rgba(121,132,140,0.48) !important;
+}
+
+.bootTitle{
+  color:#d8e9dc !important;
+  text-shadow:
+    0 0 24px rgba(123,134,142,0.1),
+    0 0 70px rgba(76,83,88,0.045) !important;
+}
+.bootTitle.glitching:before{
+  color:#b8c2c7;
+}
+.bootTitle.glitching:after{
+  color:#7f8a90;
+}
+
+.bootSubtitle{
+  color:#677178 !important;
+}
+.bootHex{
+  color:#4e555a !important;
+}
+
+.bootProgressMeta{
+  color:#5d656c !important;
+}
+.bootProgress{
+  background:#171b1e !important;
+  box-shadow:inset 0 0 0 1px rgba(116,126,134,0.035);
+}
+.bootProgress i{
+  background:linear-gradient(90deg,#374146,#596168) !important;
+  box-shadow:
+    0 0 12px rgba(121,132,140,0.34),
+    0 0 28px rgba(143,168,181,.12) !important;
+}
+.bootProgress b{
+  background:repeating-linear-gradient(
+    90deg,
+    transparent 0 12px,
+    rgba(149,163,173,0.18) 12px 13px
+  ) !important;
+}
+
+.bootConsole{
+  border-top-color:rgba(143,168,181,.13) !important;
+  color:#4c5358 !important;
+}
+.bootLine .good{
+  color:#6e787f !important;
+}
+.bootLine .warn{
+  color:#a5a06c !important;
+}
+.bootLine .fault{
+  color:#6a747b !important;
+}
+.bootLine .noise{
+  color:#40464a !important;
+}
+
+.bootAuth{
+  border-color:rgba(143,168,181,.28) !important;
+  background:rgba(18,5,7,.86) !important;
+  box-shadow:0 0 28px rgba(63,68,73,0.045);
+}
+.authLabel{
+  color:#374146 !important;
+}
+.authPrefix{
+  color:#30383d !important;
+}
+.authRow input{
+  background:#0a0304 !important;
+  border-color:rgba(143,168,181,.20) !important;
+  color:#d6e8d9 !important;
+}
+.authRow input:focus{
+  border-color:#737d85 !important;
+  box-shadow:
+    0 0 0 1px rgba(120,131,139,0.08),
+    0 0 18px rgba(143,168,181,.06) !important;
+}
+.authRow button{
+  border-color:rgba(143,168,181,.28) !important;
+  background:#1b0a0d !important;
+  color:#596168 !important;
+}
+.authRow button:hover{
+  background:#374146 !important;
+  border-color:#7c8890 !important;
+  box-shadow:0 0 16px rgba(98,107,113,0.1);
+}
+.authHint{
+  color:#495055 !important;
+}
+
+.bootFooter{
+  border-top-color:rgba(143,168,181,.15) !important;
+  background:rgba(12,3,5,.78) !important;
+  color:#4c5358 !important;
+}
+.bootFooter span:nth-child(2){
+  color:#6c767d !important;
+}
+.bootFooter span:nth-child(2):before{
+  color:#849099 !important;
+}
+
+/* Matrix: preserve the effect, recolor it to the site's green. */
+#bootMatrix{
+  opacity:.92;
+  filter:none !important;
+}
+
+/* Existing scan/noise overlays receive a faint green tint without removing them. */
+.bootScan{
+  background:linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(121,132,141,0.025) 48%,
+    rgba(121,132,141,0.1) 50%,
+    rgba(121,132,141,0.025) 52%,
+    transparent 100%
+  ) !important;
+}
+.bootNoise{
+  opacity:.32 !important;
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0 3px,
+      rgba(123,134,143,0.018) 3px 4px
+    ) !important;
+}
+.bootVignette{
+  background:radial-gradient(
+    ellipse at center,
+    transparent 42%,
+    rgba(8,2,3,.28) 72%,
+    rgba(5,1,2,.78) 100%
+  ) !important;
+}
+
+/* Green micro-flicker for the terminal frame itself. */
+@keyframes bootGreenPulse{
+  0%,100%{box-shadow:0 0 0 rgba(95,103,110,0)}
+  50%{box-shadow:0 0 24px rgba(95,103,110,0.035)}
+}
+.bootFrame{
+  animation:bootGreenPulse 4.5s ease-in-out infinite;
+}
+</style>
+
+
+<style id="spmg-final-user-fix-v12">
+/* Session notification: same restrained green skin as the rest of the site. */
+.toast{
+  border-color:rgba(143,168,181,.30)!important;
+  background:linear-gradient(145deg,rgba(24,8,11,.96),rgba(13,4,6,.98))!important;
+  box-shadow:0 15px 50px rgba(0,0,0,.5),0 0 28px rgba(67,73,78,0.08)!important;
+}
+.toast .t{color:#d7d9da!important}
+.toast .m{color:#737d85!important}
+
+/* Norm page: one table only — no extra framed wrapper and no duplicate header. */
+.norm-page .legacy-content{padding:0!important}
+.norm-page .norm-table-wrap{
+  margin:0!important;
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow-x:auto;
+}
+.norm-page .norm-table-wrap::before,
+.norm-page .norm-table-wrap::after{
+  content:none!important;
+  display:none!important;
+}
+.norm-page .norm-table{
+  width:100%!important;
+  min-width:920px!important;
+}
+</style>
+
+
+<style id="mastika-author-watermarks-v13">
+/* Author watermark: restrained terminal signature, no layout/logic changes. */
+.bootFooter{
+  gap:14px;
+}
+.boot-author-mark{
+  margin-left:auto;
+  padding-left:14px;
+  border-left:1px solid rgba(130,142,151,0.16);
+  color:#7a858d !important;
+  font:600 8px var(--mono);
+  letter-spacing:.14em;
+  white-space:nowrap;
+  text-shadow:0 0 10px rgba(115,126,134,0.1);
+  opacity:.72;
+}
+.boot-author-mark::before{
+  content:"// ";
+  color:#51595e;
+}
+.rightbar-author-mark{
+  margin:18px 0 2px;
+  padding:10px 2px 2px;
+  border-top:1px solid rgba(143,168,181,.12);
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  color:#4f565b;
+  font:8px var(--mono);
+  letter-spacing:.12em;
+  opacity:.72;
+}
+.rightbar-author-mark span{
+  color:#484e53;
+  font-size:7px;
+}
+.rightbar-author-mark b{
+  color:#84909a;
+  font-weight:600;
+  text-shadow:0 0 12px rgba(111,121,129,0.1);
+}
+@media(max-width:700px){
+  .boot-author-mark{display:none}
+}
+</style>
+
+<style id="las-brand-restoration">
+.bootLogoMark.lasLogo{width:34px;height:34px;display:block;object-fit:contain;border:0!important;box-shadow:none!important;animation:logoPulse 2.8s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(76,83,89,0.22));}
+.brand .mark.lasBrandLogo{width:22px;height:22px;display:block;object-fit:contain;border:0!important;box-shadow:none!important;filter:drop-shadow(0 0 5px rgba(76,83,89,0.22));}
+.bootLogo{gap:12px}
+.bootTitle{letter-spacing:.055em}
+.bootFrame{border-color:rgba(70,76,81,0.28)}
+.bootProgress i{background:linear-gradient(90deg,#374146,#374146)!important;box-shadow:0 0 12px rgba(89,97,103,0.22)!important}
+.bootCorner{border-color:#43494e!important}
+::selection{background:rgba(68,75,79,0.28);color:#f0e7e8}
+</style>
+
+<style id="dossier-single-page-readable">
+.dossier-panel{width:100%;max-width:none}
+.dossier-panel .legacy-content.dossier-text{
+ display:block!important; padding:24px 26px 30px!important;
+ font-family:var(--mono)!important; color:var(--text)!important;
+}
+.dossier-text h2{
+ margin:3px 0 17px!important; padding:0 0 9px!important;
+ border-bottom:1px solid rgba(143,168,181,.20);
+ color:#9aa8b3!important; font:600 14px/1.5 var(--mono)!important;
+ letter-spacing:.08em!important;
+}
+.dossier-text h2:not(:first-child){margin-top:30px!important}
+.dossier-text p{
+ margin:0 0 13px!important; padding:0!important;
+ color:#c2c7ca!important; font:13px/1.9 var(--mono)!important;
+ text-align:left!important; white-space:normal!important;
+}
+.redaction-block{
+ margin:24px 0 5px!important; padding:13px 14px!important;
+ border:1px solid rgba(143,168,181,.18);
+ background:rgba(0,0,0,.24); overflow:hidden;
+}
+.redacted-line{height:19px;line-height:19px;margin:0 0 5px;white-space:nowrap}
+.redacted-line span{
+ display:inline-block; max-width:100%; overflow:hidden; white-space:nowrap;
+ color:transparent!important; background:#030303!important;
+ border-radius:1px; height:14px; line-height:14px;
+ font:600 13px/14px var(--mono)!important; letter-spacing:.04em;
+ user-select:none;
+}
+.redacted-line:nth-child(4n+1) span{width:94%}
+.redacted-line:nth-child(4n+2) span{width:87%}
+.redacted-line:nth-child(4n+3) span{width:98%}
+.redacted-line:nth-child(4n) span{width:78%}
+.redaction-note{
+ margin:16px 0 0!important; color:#85919b!important;
+ font:10px/1.8 var(--mono)!important; letter-spacing:.04em;
+}
+.redacted-inline{
+ display:inline-block; color:transparent!important; background:#030303!important;
+ min-width:90px; user-select:none;
+}
+@media(max-width:700px){
+ .dossier-panel .legacy-content.dossier-text{padding:16px 14px 22px!important}
+ .dossier-text p{font-size:12px!important;line-height:1.8!important}
+ .dossier-text h2{font-size:13px!important}
+}
+</style>
+
+
+<style id="blood-red-palette">
+:root{
+ --bg:#050304; --panel:#0a0c0e; --panel2:#0d1013; --line:#374146;
+ --text:#d7d1d2; --muted:#646d74; --dim:#514044; --white:#f0e9ea;
+ --amber:#3d4347; --red:#596168; --cyan:#3c4246;
+ --spmg-bg:#07090b; --spmg-panel:#0d1013; --spmg-panel2:#111518;
+ --spmg-line:rgba(143,168,181,.22); --spmg-line-strong:rgba(143,168,181,.38);
+ --spmg-text:#d8cdcf; --spmg-muted:#5f676e;
+ --spmg-green:#63747c; --spmg-green-bright:#6e7880; --spmg-green-deep:#374146;
+ --shell-green-0:#070304; --shell-green-1:#0d0507;
+ --shell-green-2:#13070a; --shell-green-3:#19090d;
+ --shell-green-line:rgba(143,168,181,.20);
+ --shell-green-line-strong:rgba(54,59,63,0.34);
+}
+.nav button.active{color:#5f676e!important;border-left-color:#63747c!important;
+ background:linear-gradient(90deg,rgba(143,168,181,.16),transparent 72%)!important}
+.nav button:hover{color:#6e7880!important;
+ background:linear-gradient(90deg,rgba(143,168,181,.10),transparent 75%)!important}
+.pagehead h1,.kicker{color:var(--text)}
+.legacy-panel .panelhead{border-color:rgba(143,168,181,.22)}
+</style>
+
+
+<style id="neutral-graphite-palette-and-dossier-layout">
+:root{
+ --bg:#050606; --panel:#090b0c; --panel2:#0d1011; --line:#24292c;
+ --text:#d7d9da; --muted:#7b8286; --dim:#4d5559; --white:#f0f2f2;
+ --amber:#aeb5b8; --red:#b8bec1; --cyan:#9ba4a8;
+ --spmg-bg:#080909; --spmg-panel:#0d0f10; --spmg-panel2:#111415;
+ --spmg-line:rgba(165,175,180,.16); --spmg-line-strong:rgba(190,198,202,.28);
+ --spmg-text:#d7d9da; --spmg-muted:#858d91;
+ --spmg-green:#aab2b6; --spmg-green-bright:#d3d8da; --spmg-green-deep:#687176;
+ --shell-green-0:#070808; --shell-green-1:#0b0d0e;
+ --shell-green-2:#101314; --shell-green-3:#15191a;
+ --shell-green-line:rgba(165,175,180,.14);
+ --shell-green-line-strong:rgba(190,198,202,.24);
+}
+body{color:var(--text)}
+.nav button.active{color:#e0e3e4!important;border-left-color:#9ca5a9!important;
+ background:linear-gradient(90deg,rgba(170,180,185,.10),transparent 72%)!important}
+.nav button:hover{color:#d5dadd!important;
+ background:linear-gradient(90deg,rgba(170,180,185,.06),transparent 75%)!important}
+.pagehead h1,.kicker{color:var(--text)}
+.signal,.signal b,.sectionlabel,.minor{color:#9ba3a7!important}
+.sidebar-note{color:#858d91!important}
+.panel,.legacy-panel,.signalbox{border-color:rgba(165,175,180,.16)!important}
+.bar i,.progress i{background:#aeb7bb!important}
+.bootAgency,.bootTitle{color:#e0e3e4!important}
+.bootStatusLine,.bootSubtitle,.bootHex,.bootTelemetry,.bootFooter{color:#8e979b!important}
+
+/* Technical terminal typography: IBM Plex Mono for system labels, Jura for Cyrillic body copy. */
+.dossier-panel{width:100%;max-width:none}
+.dossier-panel .legacy-content.dossier-text{
+ display:block!important;padding:24px 26px 30px!important;
+ font-family:'IBM Plex Mono',monospace!important;color:#d0d5d7!important;
+}
+.dossier-text h2{
+ margin:2px 0 22px!important;padding:0 0 12px!important;
+ border-bottom:1px solid rgba(165,175,180,.20);
+ color:#e0e3e4!important;font:600 14px/1.5 'IBM Plex Mono',monospace!important;
+ letter-spacing:.10em!important;
+}
+.dossier-section{margin:0 0 22px!important;padding:0 0 19px!important;
+ border-bottom:1px solid rgba(165,175,180,.13)}
+.dossier-section:last-child{border-bottom:0;margin-bottom:0!important;padding-bottom:0!important}
+.dossier-section-title{display:flex;align-items:center;gap:12px;
+ margin:0 0 12px!important;color:#aeb7bb!important;
+ font:600 11px/1.6 'IBM Plex Mono',monospace!important;letter-spacing:.13em}
+.dossier-section-title:before{content:"";display:inline-block;width:17px;height:1px;background:#778186}
+.dossier-text p{
+ margin:0 0 12px!important;padding:0!important;color:#c5cbce!important;
+ font:12px/1.9 'IBM Plex Mono',monospace!important;text-align:left!important;
+ white-space:normal!important;max-width:1120px
+}
+.dossier-text p:last-child{margin-bottom:0!important}
+.identity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:0 24px;margin:0 0 27px!important;border-top:1px solid rgba(165,175,180,.14)}
+.data-field{display:grid;grid-template-columns:minmax(125px, .7fr) minmax(0,1.5fr);
+ gap:14px;align-items:baseline;padding:12px 2px;
+ border-bottom:1px solid rgba(165,175,180,.12);min-width:0}
+.data-label{color:#858f94;font:9px/1.6 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+.data-value{color:#d4d9db;font:11px/1.7 'IBM Plex Mono',monospace;overflow-wrap:anywhere}
+.redaction-block{margin-top:4px!important;border-color:rgba(165,175,180,.16)!important;
+ background:rgba(0,0,0,.24)!important}
+.redaction-note{color:#969fa3!important}
+@media(max-width:900px){.identity-grid{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .dossier-panel .legacy-content.dossier-text{padding:16px 14px 22px!important}
+ .dossier-text p{font-size:11px!important;line-height:1.8!important}
+ .dossier-text h2{font-size:13px!important}
+ .data-field{grid-template-columns:112px minmax(0,1fr);gap:8px}
+}
+</style>
+
+
+<style id="spmg-reference-profile-layout">
+:root{
+ --bg:#050607; --panel:#0a0c0e; --panel2:#0d1013; --line:#20252a;
+ --text:#d7d9da; --muted:#737a80; --dim:#444a4f; --white:#f2f3f3;
+ --amber:#8b97a1; --red:#596168; --cyan:#8fa8b5;
+ --spmg-bg:#080a0c; --spmg-panel:#0a0c0e; --spmg-panel2:#0d1013;
+ --spmg-line:rgba(143,168,181,.18); --spmg-line-strong:rgba(143,168,181,.30);
+ --spmg-text:#d7d9da; --spmg-muted:#737a80;
+ --spmg-green:#8fa8b5; --spmg-green-bright:#c4cdd1; --spmg-green-deep:#53636b;
+}
+body,.app,.content,.panel,.legacy-content,.dossier-text{font-family:var(--sans)!important}
+button,input,.topbar,.sidebar-note,.navlabel,.sectionlabel,.kicker,.minor,.panelhead,
+.boot,.bootTelemetry,.bootFooter,.bootStatusLine,.bootHex,.bootConsole,.authLabel,
+.authPrefix,.authRow input,.authRow button,.authHint{font-family:var(--mono)!important}
+.dossier-panel{width:100%;max-width:none;border-color:#20252a!important;background:rgba(10,12,14,.82)!important}
+.dossier-panel .panelhead{padding:13px 17px;border-bottom:1px solid #20252a}
+.dossier-panel .panelhead span:first-child{font-size:10px!important;color:#9aa3a8!important}
+.dossier-panel .legacy-content.dossier-text{
+ display:block!important;padding:25px 28px 34px!important;
+ font-family:var(--sans)!important;color:#c5cbd0!important;
+}
+.dossier-text h2{
+ margin:0 0 23px!important;padding:0 0 15px!important;
+ border-bottom:1px solid #252c31!important;
+ color:#edf0f1!important;font:600 22px/1.35 var(--sans)!important;
+ letter-spacing:-.02em!important;
+}
+.dossier-section{
+ margin:0!important;padding:0 0 21px!important;
+ border:0!important;border-bottom:1px solid rgba(143,168,181,.16)!important;
+}
+.dossier-section + .dossier-section{padding-top:21px!important}
+.dossier-section:last-child{border-bottom:0!important;padding-bottom:0!important}
+.dossier-section-title{
+ margin:0 0 11px!important;padding:0!important;
+ color:#b5c0c6!important;font:600 13px/1.5 var(--sans)!important;
+ letter-spacing:.045em!important;text-transform:uppercase;
+}
+.dossier-text p,.dossier-copy{
+ max-width:1200px;margin:0 0 11px!important;padding:0!important;
+ color:#c3c9cd!important;font:14px/1.85 var(--sans)!important;
+ text-align:left!important;white-space:normal!important;
+}
+.dossier-text p:last-child{margin-bottom:0!important}
+.dossier-text strong{color:#e1e5e7!important;font-weight:600}
+.dossier-copy{margin:0 0 7px!important}
+.dossier-copy:last-of-type{margin-bottom:20px!important}
+.identity-grid{display:block!important}
+.boot{background:#020304!important}
+.bootFrame{width:min(1120px,92vw)!important;height:min(720px,88vh)!important}
+.bootTitle{font-family:var(--mono)!important}
+.bootAgency{font-family:var(--mono)!important}
+.bootLogoMark{animation:none!important}
+@media(max-width:700px){
+ .dossier-panel .legacy-content.dossier-text{padding:18px 15px 25px!important}
+ .dossier-text h2{font-size:19px!important}
+ .dossier-text p,.dossier-copy{font-size:13px!important;line-height:1.8!important}
+ .dossier-section-title{font-size:12px!important}
+}
+</style>
+
+
+<style id="spmg-global-site-palette">
+:root{
+ --bg:#050607; --panel:#0a0c0e; --panel2:#0d1013; --line:#20252a;
+ --text:#d7d9da; --muted:#737a80; --dim:#444a4f; --white:#f2f3f3;
+ --amber:#8b97a1; --red:#596168; --cyan:#8fa8b5;
+ --spmg-bg:#050607; --spmg-panel:#0a0c0e; --spmg-panel2:#0d1013;
+ --spmg-line:rgba(143,168,181,.18); --spmg-line-strong:rgba(143,168,181,.30);
+ --spmg-text:#d7d9da; --spmg-muted:#737a80;
+ --spmg-green:#8fa8b5; --spmg-green-bright:#c4cdd1; --spmg-green-deep:#53636b;
+ --shell-green-0:#050607; --shell-green-1:#080a0c;
+ --shell-green-2:#0a0c0e; --shell-green-3:#0d1013;
+ --shell-green-line:rgba(143,168,181,.18);
+ --shell-green-line-strong:rgba(143,168,181,.30);
+}
+html,body,.app,.content,.sidebar,.rightbar,.topbar,.footer{
+ background-color:var(--bg)!important;color:var(--text)
+}
+.app,.charter-app{background:linear-gradient(135deg,#050607,#090b0d 55%,#070809)!important}
+.sidebar,.rightbar,.charter-sidebar,.charter-right{background:rgba(6,8,9,.88)!important}
+.panel,.legacy-panel,.metric,.modalbox,.toast,.charter-section,
+.charter-right .panelx,.notice,.signalbox{
+ background-color:#0a0c0e!important;border-color:#20252a!important;
+}
+.nav button.active,.charter-nav button.active{
+ color:#eef0f1!important;border-color:#aab0b3!important;
+ background:#0e1114!important;
+}
+.nav button:hover,.charter-nav button:hover{background:#0c0f11!important;color:#d7d9da!important}
+.panelhead,.pagehead,.charter-head,.footer,.topbar{border-color:#20252a!important}
+.kicker,.navlabel,.sectionlabel,.minor,.sidebar-note{color:#737a80!important}
+a,.signal,.signal b,.status,.tag{color:#8fa8b5}
+.boot{background:#020304!important}
+.bootFrame{background:rgba(3,5,6,.72)!important;border-color:#24292d!important}
+.bootHeader,.bootFooter{background:rgba(8,10,12,.65)!important;border-color:#1d2226!important}
+.bootLogoMark,.brand .mark,.charter-mark{border-color:#aeb4b8!important;box-shadow:0 0 10px rgba(200,210,215,.18)!important}
+.bootProgress i,.bar i,.barx i{background:#aeb5b8!important}
+.bootProgress,.bar,.barx{background:#1c2023!important}
+.bootStatusLine,.bootSubtitle,.bootHex,.bootTelemetry,.bootFooter{color:#737a80!important}
+.bootAgency,.bootTitle,.pagehead h1,.charter-title{color:#e8e9e9!important}
+
+/* SPMG restrained red remains only for warning or restricted-status indicators. */
+.status.alert,.btn.danger,.charter-section.restricted .charter-section-head,
+.charter-redaction,.secret-card .stamp{color:#6e7880!important}
+</style>
+
+<style id="spmg-true-global-graphite">
+:root{
+  --bg:#050607;
+  --panel:#0a0c0e;
+  --panel2:#0d1013;
+  --line:#20252a;
+  --text:#d7d9da;
+  --muted:#737a80;
+  --dim:#444a4f;
+  --white:#f2f3f3;
+  --amber:#aeb5b8;
+  --red:#8fa8b5;
+  --cyan:#8fa8b5;
+  --spmg-bg:#050607;
+  --spmg-panel:#0a0c0e;
+  --spmg-panel2:#0d1013;
+  --spmg-line:rgba(143,168,181,.18);
+  --spmg-line-strong:rgba(143,168,181,.30);
+  --spmg-text:#d7d9da;
+  --spmg-muted:#737a80;
+  --spmg-green:#8fa8b5;
+  --spmg-green-bright:#c4cdd1;
+  --spmg-green-deep:#53636b;
+  --shell-green-0:#050607;
+  --shell-green-1:#080a0c;
+  --shell-green-2:#0a0c0e;
+  --shell-green-3:#0d1013;
+  --shell-green-line:rgba(143,168,181,.18);
+  --shell-green-line-strong:rgba(143,168,181,.30);
+}
+
+/* Main application background: remove every old burgundy radial/linear wash. */
+html,body{
+  background:#050607!important;
+  background-image:none!important;
+  color:#d7d9da!important;
+}
+body::before,body::after{
+  background-color:transparent!important;
+}
+.app{
+  background:linear-gradient(135deg,#050607 0%,#090b0d 55%,#070809 100%)!important;
+  color:#d7d9da!important;
+}
+.topbar{
+  background:rgba(5,6,7,.96)!important;
+  border-color:#20252a!important;
+}
+.sidebar,.rightbar{
+  background:#080a0c!important;
+  border-color:#20252a!important;
+}
+.footer{
+  background:#060708!important;
+  border-color:#20252a!important;
+  color:#737a80!important;
+}
+.content{background:transparent!important}
+.panel,.legacy-panel,.signalbox,.notice,.feed,.modalbox,.toast,
+.metric,.norm-table-wrap,.redaction-block{
+  background:#0a0c0e!important;
+  background-image:none!important;
+  border-color:#20252a!important;
+  box-shadow:inset 0 0 35px rgba(255,255,255,.008)!important;
+}
+.panelhead,.pagehead,.sectionlabel,.navlabel{
+  border-color:#20252a!important;
+}
+.nav button{
+  color:#8b9296!important;
+  border-color:transparent!important;
+}
+.nav button.active{
+  color:#e0e3e4!important;
+  border-left-color:#8fa8b5!important;
+  background:rgba(143,168,181,.07)!important;
+  box-shadow:none!important;
+}
+.nav button:hover{
+  color:#d7d9da!important;
+  background:rgba(143,168,181,.045)!important;
+}
+.pagehead h1,.dossier-text h2,.bootTitle,.bootAgency{
+  color:#e5e7e8!important;
+}
+.kicker,.navlabel,.sectionlabel,.minor,.sidebar-note,
+.panelhead,.dossier-section-title,.bootSubtitle,.bootHex,
+.bootTelemetry,.bootFooter,.bootStatusLine{
+  color:#858d91!important;
+}
+.dossier-text p,.dossier-copy,.data-value{color:#c5cbce!important}
+.data-label{color:#858d91!important}
+.dossier-section,.identity-grid,.data-field{
+  border-color:rgba(143,168,181,.16)!important;
+}
+.dossier-section-title:before{background:#77858b!important}
+.signal,.signal b,.status,.tag,.bar i,.progress i{
+  color:#8fa8b5!important;
+}
+.bar,.progress{background:#1c2226!important}
+.bar i,.progress i{
+  background:#aeb7bb!important;
+  box-shadow:none!important;
+}
+.notice strong,.status.alert,.btn.danger,.secret-card .stamp{
+  color:#aeb7bb!important;
+}
+::selection{background:rgba(143,168,181,.22)!important;color:#f2f3f3!important}
+
+/* Loading screen matches SPMG: near-black canvas, steel-grey frame and restrained accents. */
+.boot{
+  background:#020304!important;
+  color:#d9dddf!important;
+}
+#bootMatrix{opacity:.13!important;filter:none!important}
+.bootFrame{
+  background:rgba(3,5,6,.78)!important;
+  border-color:#24292d!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.015),0 40px 140px rgba(0,0,0,.7)!important;
+}
+.bootHeader,.bootFooter{
+  background:rgba(8,10,12,.72)!important;
+  border-color:#1d2226!important;
+}
+.bootCorner{
+  border-color:#53636b!important;
+  box-shadow:0 0 8px rgba(143,168,181,.08)!important;
+}
+.bootLogoMark{
+  border-color:#aeb5b8!important;
+  box-shadow:0 0 12px rgba(200,210,215,.12)!important;
+}
+.bootScan{
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 3px 4px)!important;
+}
+.bootScan:before{
+  background:rgba(220,230,235,.18)!important;
+  box-shadow:0 0 16px rgba(220,230,235,.08)!important;
+}
+.bootNoise{opacity:.07!important}
+.bootVignette{
+  background:radial-gradient(circle at 50% 45%,transparent 25%,rgba(0,0,0,.5) 75%,#000 100%)!important;
+}
+.bootTitle{
+  color:#e5e7e8!important;
+  text-shadow:0 0 24px rgba(210,220,225,.05)!important;
+}
+.bootProgress{background:#1c2226!important}
+.bootProgress i{
+  background:#aeb7bb!important;
+  box-shadow:0 0 8px rgba(174,183,187,.12)!important;
+}
+.bootAuth{
+  background:rgba(8,10,12,.88)!important;
+  border-color:#30383d!important;
+}
+.authLabel,.authPrefix{color:#8fa8b5!important}
+.authRow input{
+  background:#050607!important;
+  border-color:#30383d!important;
+  color:#d7d9da!important;
+}
+.authRow button{
+  background:#0d1013!important;
+  border-color:#53636b!important;
+  color:#c4cdd1!important;
+}
+.authRow button:hover{background:#151a1d!important}
+</style>
+
+
+<style id="spmg-global-neutral-final">
+:root{
+ --bg:#050607!important;--panel:#0a0c0e!important;--panel2:#0d1013!important;
+ --line:#20252a!important;--text:#d7d9da!important;--muted:#737a80!important;
+ --dim:#444a4f!important;--white:#f2f3f3!important;
+ --spmg-bg:#050607!important;--spmg-panel:#0a0c0e!important;--spmg-panel2:#0d1013!important;
+ --spmg-line:rgba(143,168,181,.18)!important;
+ --spmg-line-strong:rgba(143,168,181,.30)!important;
+ --spmg-text:#d7d9da!important;--spmg-muted:#737a80!important;
+ --spmg-green:#8fa8b5!important;--spmg-green-bright:#c4cdd1!important;
+ --spmg-green-deep:#53636b!important;
+}
+html,body,body .app{
+ background:#050607!important;color:#d7d9da!important;
+}
+body .app{
+ background:linear-gradient(135deg,#050607 0%,#090b0d 55%,#070809 100%)!important;
+}
+body .app .topbar,body .app header.topbar{
+ background:#07090b!important;border-color:#20252a!important;
+}
+body .app .sidebar,body .app aside.sidebar,body .app .leftbar,body .app #sidebar,
+body .app .rightbar,body .app aside.rightbar{
+ background:#080a0c!important;background-image:none!important;
+ border-color:#20252a!important;box-shadow:none!important;
+}
+body .app .footer{
+ background:#060708!important;border-color:#20252a!important;color:#737a80!important;
+}
+body .app .panel,body .app .legacy-panel,body .app .signalbox,
+body .app .notice,body .app .feed,body .app .metric,body .app .modalbox,
+body .app .toast,body .app .norm-table-wrap{
+ background:#0a0c0e!important;background-image:none!important;
+ border-color:#20252a!important;
+}
+body .app .nav button.active{
+ color:#e0e3e4!important;border-left-color:#8fa8b5!important;
+ background:rgba(143,168,181,.07)!important;box-shadow:none!important;
+}
+body .app .nav button:hover{background:rgba(143,168,181,.045)!important;color:#d7d9da!important}
+body .app .pagehead h1,body .app .brand,body .app .panelhead,
+body .app .dossier-text h2{color:#e5e7e8!important}
+body .app .kicker,body .app .navlabel,body .app .sectionlabel,
+body .app .minor,body .app .sidebar-note{color:#858d91!important}
+body .app .dossier-text p,body .app .dossier-copy{color:#c5cbce!important}
+body .app .dossier-section,body .app .data-field{border-color:rgba(143,168,181,.16)!important}
+
+/* Loading screen: retain scan/noise movement, remove red tint and red RGB lettering. */
+body #boot{background:#020304!important}
+body #boot .bootFrame{background:rgba(3,5,6,.78)!important;border-color:#24292d!important}
+body #boot .bootHeader,body #boot .bootFooter{background:rgba(8,10,12,.72)!important;border-color:#1d2226!important}
+body #boot .bootTitle{color:#e5e7e8!important;text-shadow:0 0 24px rgba(210,220,225,.05)!important}
+body #boot .bootTitle.glitching:before{color:#b8c2c7!important}
+body #boot .bootTitle.glitching:after{color:#7f8a90!important}
+body #boot .pulseDot{background:#9aa2a6!important;box-shadow:0 0 10px rgba(170,180,185,.22)!important}
+body #boot .bootScan{background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.018) 3px 4px)!important}
+body #boot .bootScan:before{background:rgba(220,230,235,.14)!important;box-shadow:0 0 14px rgba(220,230,235,.06)!important}
+body #boot .bootAuth{background:rgba(8,10,12,.88)!important;border-color:#30383d!important}
+body #boot .authLabel,body #boot .authPrefix{color:#8fa8b5!important}
+body #boot .authRow input{background:#050607!important;border-color:#30383d!important;color:#d7d9da!important}
+body #boot .authRow button{background:#0d1013!important;border-color:#53636b!important;color:#c4cdd1!important}
+</style>
+
+
+<style id="white-epstein-redaction">
+.white-redaction{
+  display:flex;flex-direction:column;gap:7px;
+  width:min(760px,100%);margin:18px 0 23px;
+  padding:12px 14px;
+  background:rgba(255,255,255,.015);
+  border:1px solid rgba(143,168,181,.13);
+}
+.white-redaction-line{
+  height:13px;min-height:13px;
+  background:#f1f1ed;
+  border-radius:1px;
+  box-shadow:0 0 1px rgba(255,255,255,.25);
+}
+</style>
+
+
+<style id="redaction-placeholder-text">
+.redaction-placeholder{
+  margin:16px 0 20px!important;
+  color:#aeb8bd!important;
+  font:12px/1.8 var(--mono)!important;
+  letter-spacing:.035em;
+}
+</style>
+
+<style id="las-dossier-typography-v14">
+/* Readable cyberpunk dossier typography. Existing system animations/effects are intentionally untouched. */
+.dossier-panel .legacy-content.dossier-text{
+  display:block!important;
+  padding:26px 30px 34px!important;
+  color:#c8d1d6!important;
+  font-family:'Jura','Segoe UI',sans-serif!important;
+  font-size:15px!important;
+  line-height:1.82!important;
+}
+.dossier-text h2.profile-name,
+.dossier-text .bio-cover h2{
+  margin:7px 0 7px!important;
+  padding:0!important;
+  border:0!important;
+  color:#e0e8ec!important;
+  font:600 23px/1.25 'Jura','Segoe UI',sans-serif!important;
+  letter-spacing:.045em!important;
+}
+.dossier-text .bio-cover h2{font-size:21px!important}
+.dossier-text p{
+  max-width:1080px!important;
+  margin:0 0 13px!important;
+  padding:0!important;
+  color:#c2cbd0!important;
+  font:500 15px/1.82 'Jura','Segoe UI',sans-serif!important;
+  letter-spacing:.012em!important;
+  text-align:left!important;
+  white-space:normal!important;
+}
+.dossier-text p:last-child{margin-bottom:0!important}
+.dossier-text strong{color:#e1e8eb!important;font-weight:700}
+.dossier-text .dossier-section{
+  margin:0!important;
+  padding:0 0 22px!important;
+  border:0!important;
+  border-bottom:1px solid rgba(143,168,181,.14)!important;
+}
+.dossier-text .dossier-section + .dossier-section{padding-top:22px!important}
+.dossier-text .dossier-section:last-child{border-bottom:0!important;padding-bottom:0!important}
+.dossier-text .dossier-section-title{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  margin:0 0 12px!important;
+  padding:0!important;
+  color:#aebdc6!important;
+  font:600 11px/1.55 'IBM Plex Mono',monospace!important;
+  letter-spacing:.105em!important;
+  text-transform:uppercase;
+}
+.dossier-text .dossier-section-title:before{
+  content:"";
+  display:inline-block;
+  flex:0 0 17px;
+  width:17px;
+  height:1px;
+  background:#71838d;
+}
+.dossier-text .chapter-number{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:25px;
+  height:22px;
+  padding:0 5px;
+  border:1px solid rgba(143,168,181,.25);
+  color:#91a9b5;
+  font:500 9px 'IBM Plex Mono',monospace;
+  letter-spacing:0;
+}
+.dossier-hero,.bio-cover{
+  position:relative;
+  margin:0 0 23px;
+  padding:20px 22px;
+  border:1px solid rgba(143,168,181,.22);
+  background:linear-gradient(115deg,rgba(143,168,181,.075),rgba(8,12,15,.55) 58%,rgba(143,168,181,.025));
+}
+.dossier-hero{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.dossier-eyebrow{
+  color:#71838d;
+  font:9px/1.5 'IBM Plex Mono',monospace;
+  letter-spacing:.16em;
+}
+.profile-subtitle{
+  margin-top:5px;
+  color:#7e8d95;
+  font:9px/1.6 'IBM Plex Mono',monospace;
+  letter-spacing:.08em;
+}
+.profile-stamp{
+  flex:0 0 155px;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  padding:12px 13px;
+  border:1px solid rgba(143,168,181,.23);
+  background:rgba(3,7,9,.42);
+  text-align:center;
+}
+.stamp-top,.stamp-bottom{
+  color:#687780;
+  font:8px/1.5 'IBM Plex Mono',monospace;
+  letter-spacing:.1em;
+}
+.profile-stamp b{
+  color:#d5e0e5;
+  font:600 19px/1.3 'Jura','IBM Plex Mono',sans-serif;
+  letter-spacing:.07em;
+}
+.identity-grid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:0 22px!important;
+  margin:0 0 27px!important;
+  border-top:1px solid rgba(143,168,181,.16);
+}
+.data-field{
+  display:grid;
+  grid-template-columns:minmax(115px,.72fr) minmax(0,1.4fr);
+  gap:12px;
+  align-items:baseline;
+  min-width:0;
+  padding:11px 2px;
+  border-bottom:1px solid rgba(143,168,181,.12);
+}
+.data-label{
+  color:#74838b;
+  font:9px/1.55 'IBM Plex Mono',monospace;
+  letter-spacing:.055em;
+  text-transform:uppercase;
+}
+.data-value{
+  min-width:0;
+  color:#d1dbe0;
+  font:600 14px/1.55 'Jura','Segoe UI',sans-serif;
+  overflow-wrap:anywhere;
+}
+.inline-status{display:inline-flex;align-items:center;gap:7px;color:#a8c0b5;font:600 10px 'IBM Plex Mono',monospace}
+.inline-status i{width:6px;height:6px;border-radius:50%;background:#91b3a2;box-shadow:0 0 8px rgba(145,179,162,.35)}
+.assignment-card,.department-card{
+  margin:4px 0 2px;
+  padding:16px 18px;
+  border:1px solid rgba(143,168,181,.20);
+  background:linear-gradient(125deg,rgba(143,168,181,.055),rgba(5,9,11,.62));
+}
+.assignment-code,.department-card-top{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  color:#71838d;
+  font:8px/1.6 'IBM Plex Mono',monospace;
+  letter-spacing:.12em;
+}
+.assignment-main{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  margin:11px 0 9px;
+}
+.assignment-main strong{
+  color:#d9e3e7;
+  font:600 18px 'Jura','IBM Plex Mono',sans-serif;
+  letter-spacing:.06em;
+}
+.assignment-main span{
+  color:#8d9ba2;
+  font:600 13px 'Jura',sans-serif;
+}
+.assignment-card p,.department-card p{
+  margin:8px 0 0!important;
+  color:#aebbc2!important;
+  font:500 14px/1.72 'Jura','Segoe UI',sans-serif!important;
+}
+.department-card h3{
+  margin:9px 0 5px;
+  color:#dce6ea;
+  font:600 17px 'Jura','IBM Plex Mono',sans-serif;
+  letter-spacing:.055em;
+}
+.department-card-note{
+  margin-top:13px;
+  padding-top:10px;
+  border-top:1px solid rgba(143,168,181,.15);
+  color:#82949e;
+  font:9px/1.7 'IBM Plex Mono',monospace;
+  letter-spacing:.07em;
+}
+.department-card-note b{color:#c6d4da;font-weight:600}
+.service-path{display:grid;gap:0;margin-top:3px;border-top:1px solid rgba(143,168,181,.14)}
+.path-item{
+  display:grid;
+  grid-template-columns:34px minmax(0,1fr);
+  gap:12px;
+  align-items:start;
+  padding:12px 4px;
+  border-bottom:1px solid rgba(143,168,181,.12);
+}
+.path-index{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:26px;
+  height:24px;
+  border:1px solid rgba(143,168,181,.2);
+  color:#8199a5;
+  font:9px 'IBM Plex Mono',monospace;
+}
+.path-item b{display:block;color:#cbd7dc;font:600 14px/1.4 'Jura',sans-serif;letter-spacing:.025em}
+.path-item small{display:block;margin-top:3px;color:#83919a;font:500 12px/1.5 'Jura',sans-serif}
+.bio-cover{margin-bottom:25px;padding:22px 24px}
+.bio-cover>p{margin-top:11px!important;color:#aebdc5!important;max-width:760px!important}
+.bio-cover-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 18px;
+  margin-top:17px;
+  padding-top:12px;
+  border-top:1px solid rgba(143,168,181,.14);
+  color:#74858e;
+  font:8px/1.6 'IBM Plex Mono',monospace;
+  letter-spacing:.07em;
+}
+.bio-ending{
+  margin-top:26px;
+  padding:15px 17px;
+  border:1px solid rgba(143,168,181,.18);
+  background:rgba(143,168,181,.035);
+}
+.bio-ending-mark{
+  color:#758993;
+  font:9px 'IBM Plex Mono',monospace;
+  letter-spacing:.13em;
+}
+.bio-ending p{margin:8px 0!important;color:#8f9da5!important;font-size:13px!important}
+.bio-ending b{color:#c3d1d7;font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em}
+@media(max-width:900px){
+  .identity-grid{grid-template-columns:1fr!important}
+  .dossier-hero{align-items:flex-start}
+}
+@media(max-width:700px){
+  .dossier-panel .legacy-content.dossier-text{padding:17px 15px 24px!important}
+  .dossier-text h2.profile-name,.dossier-text .bio-cover h2{font-size:17px!important}
+  .dossier-text p{font-size:14px!important;line-height:1.75!important}
+  .dossier-text .dossier-section-title{font-size:9px!important;letter-spacing:.06em!important}
+  .dossier-hero{flex-direction:column;padding:16px}
+  .profile-stamp{flex:0 0 auto;width:100%;text-align:left}
+  .identity-grid{gap:0!important}
+  .data-field{grid-template-columns:108px minmax(0,1fr);gap:8px}
+  .bio-cover{padding:16px}
+  .bio-cover-meta{flex-direction:column;gap:5px}
+  .assignment-card,.department-card{padding:13px}
+}
+</style>
+
+
+<style id="aurum-cyrillic-cyber-typography-v16">
+/* V16 typography pass only. Motion, transitions, scanlines, glitch and layout are unchanged. */
+:root{
+  --sans:'Jura','Segoe UI',system-ui,sans-serif;
+  --display:'Unbounded','Jura',sans-serif;
+}
+body,.app,.content,.panel,.legacy-content,.dossier-text{
+  font-family:'Jura','Segoe UI',sans-serif!important;
+}
+.dossier-panel .legacy-content.dossier-text{
+  font-family:'Jura','Segoe UI',sans-serif!important;
+  font-size:15.5px!important;
+  line-height:1.88!important;
+}
+.dossier-text p,.dossier-copy,
+.assignment-card p,.department-card p,
+.bio-ending p{
+  font-family:'Jura','Segoe UI',sans-serif!important;
+  font-weight:600!important;
+  font-size:15px!important;
+  line-height:1.88!important;
+  letter-spacing:.005em!important;
+}
+.dossier-text h2.profile-name,
+.dossier-text .bio-cover h2,
+.pagehead h1{
+  font-family:'Unbounded','Jura',sans-serif!important;
+  font-weight:600!important;
+  letter-spacing:.015em!important;
+}
+.dossier-text h2.profile-name{font-size:19px!important;line-height:1.5!important}
+.dossier-text .bio-cover h2{font-size:18px!important;line-height:1.55!important}
+.pagehead h1{font-size:21px!important;line-height:1.45!important}
+.dossier-text .dossier-section-title,
+.department-card h3{
+  font-family:'Unbounded','Jura',sans-serif!important;
+  font-weight:500!important;
+  letter-spacing:.015em!important;
+}
+.dossier-text .dossier-section-title{font-size:10px!important;line-height:1.8!important}
+.department-card h3{font-size:14px!important;line-height:1.6!important}
+.data-value,.path-item b,.path-item small,
+.assignment-main span,.assignment-main strong,
+.profile-stamp b{
+  font-family:'Jura','Segoe UI',sans-serif!important;
+}
+.data-value{font-size:14px!important;font-weight:700!important}
+.path-item b{font-size:14px!important;font-weight:700!important}
+.path-item small{font-size:12px!important;font-weight:600!important}
+.assignment-main strong,.profile-stamp b{
+  font-family:'Unbounded','Jura',sans-serif!important;
+  font-weight:500!important;
+}
+.assignment-main strong{font-size:15px!important}
+.profile-stamp b{font-size:16px!important}
+@media(max-width:700px){
+  .dossier-text p,.dossier-copy,.assignment-card p,.department-card p,.bio-ending p{
+    font-size:14px!important;line-height:1.82!important;
+  }
+  .dossier-text h2.profile-name{font-size:16px!important}
+  .dossier-text .bio-cover h2{font-size:15px!important}
+  .pagehead h1{font-size:18px!important}
+  .dossier-text .dossier-section-title{font-size:9px!important}
+}
+</style>
+
+
+
+<style id="aurum-v17-profile-labels-and-record-end">
+/* V17: align profile field labels with the dossier's Cyrillic Jura typography. */
+.data-label{
+  color:#87969d!important;
+  font-family:'Jura','Segoe UI',sans-serif!important;
+  font-size:11px!important;
+  font-weight:600!important;
+  line-height:1.55!important;
+  letter-spacing:.045em!important;
+}
+
+/* A restrained archive closing panel replaces the generic English end marker. */
+.bio-ending{
+  position:relative;
+  margin-top:28px!important;
+  padding:0!important;
+  overflow:hidden;
+  border:1px solid rgba(143,168,181,.22)!important;
+  background:linear-gradient(112deg,rgba(143,168,181,.075),rgba(8,11,13,.78) 58%,rgba(5,7,9,.92))!important;
+}
+.bio-ending::before{
+  content:"";
+  position:absolute;
+  left:0;top:0;bottom:0;
+  width:2px;
+  background:linear-gradient(180deg,#9aabb3,rgba(143,168,181,.12));
+}
+.bio-ending-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:11px 17px 10px 19px;
+  border-bottom:1px solid rgba(143,168,181,.15);
+}
+.bio-ending-label{
+  color:#91a1a9;
+  font:600 10px/1.5 'Jura','Segoe UI',sans-serif;
+  letter-spacing:.09em;
+}
+.bio-ending-code{
+  color:#657780;
+  font:8px/1.5 'IBM Plex Mono',monospace;
+  letter-spacing:.08em;
+  white-space:nowrap;
+}
+.bio-ending-main{
+  padding:20px 20px 18px;
+}
+.bio-ending-mark{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:#81949d!important;
+  font:600 9px/1.5 'Jura','Segoe UI',sans-serif!important;
+  letter-spacing:.12em!important;
+}
+.bio-ending-mark::before{
+  content:"";
+  width:6px;height:6px;
+  border:1px solid #91a5af;
+  transform:rotate(45deg);
+}
+.bio-ending h3{
+  margin:9px 0 7px;
+  color:#dce4e7;
+  font:600 15px/1.5 'Unbounded','Jura',sans-serif;
+  letter-spacing:.015em;
+}
+.bio-ending p{
+  margin:0!important;
+  max-width:900px;
+  color:#9eabb1!important;
+  font:500 13px/1.7 'Jura','Segoe UI',sans-serif!important;
+}
+.bio-ending-foot{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px 26px;
+  padding:11px 17px 12px 19px;
+  border-top:1px solid rgba(143,168,181,.15);
+  background:rgba(0,0,0,.18);
+  color:#73848c;
+  font:600 9px/1.6 'Jura','Segoe UI',sans-serif;
+  letter-spacing:.06em;
+}
+.bio-ending-foot b{
+  margin-left:6px;
+  color:#c2d0d5;
+  font:600 9px/1.6 'Jura','Segoe UI',sans-serif;
+  letter-spacing:.07em;
+}
+@media(max-width:700px){
+  .data-label{font-size:10px!important}
+  .bio-ending-head{align-items:flex-start;flex-direction:column;gap:4px}
+  .bio-ending-main{padding:16px 15px}
+  .bio-ending h3{font-size:12px}
+  .bio-ending p{font-size:12px!important}
+  .bio-ending-foot{padding:10px 15px;gap:6px 16px}
+}
+</style>
+
+
+<style id="aurum-boot-atmosphere-v18">
+/* V18: additional depth and motion for the access terminal. Existing effects remain in place. */
+.boot{isolation:isolate;overflow:hidden}
+#bootMatrix{z-index:0!important;opacity:.10!important}
+#bootNetwork{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.46;mix-blend-mode:screen}
+.bootAtmosphere{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;color:#91a9b5}
+.bootScan{z-index:3!important;pointer-events:none}
+.bootNoise{z-index:4!important;pointer-events:none}
+.bootVignette{z-index:5!important;pointer-events:none}
+.bootFrame{z-index:6;position:relative}
+.bootPerspectiveGrid{
+  position:absolute;left:-24%;right:-24%;bottom:-34%;height:68%;
+  transform:perspective(520px) rotateX(66deg);transform-origin:50% 0;
+  background-image:linear-gradient(rgba(139,166,179,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(139,166,179,.13) 1px,transparent 1px);
+  background-size:54px 38px;mask-image:linear-gradient(to top,rgba(0,0,0,.8),transparent 82%);
+  opacity:.30;animation:aurumGridDrift 24s linear infinite
+}
+.bootRadar{
+  position:absolute;width:min(34vw,390px);aspect-ratio:1;right:5.5%;top:10%;border:1px solid rgba(143,168,181,.10);border-radius:50%;
+  opacity:.46;animation:aurumRadarBreath 7s ease-in-out infinite
+}
+.bootRadar:before,.bootRadar:after,.bootRadar i,.bootRadar b,.bootRadar span{content:"";position:absolute;border:1px solid rgba(143,168,181,.11);border-radius:50%;inset:13%}
+.bootRadar:after{inset:27%}.bootRadar i{inset:42%;border-color:rgba(143,168,181,.2)}
+.bootRadar b{inset:0;border-color:rgba(143,168,181,.06)}
+.bootRadar span{inset:0;border:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 78%,rgba(143,168,181,.15) 91%,transparent 100%);animation:aurumRadarSpin 12s linear infinite}
+.bootRadar:before{background:linear-gradient(90deg,transparent 49.8%,rgba(143,168,181,.12) 50%,transparent 50.2%),linear-gradient(0deg,transparent 49.8%,rgba(143,168,181,.12) 50%,transparent 50.2%)}
+.bootOrbit{position:absolute;border:1px solid rgba(143,168,181,.09);border-radius:50%;transform:rotate(-25deg);opacity:.4}
+.bootOrbit:before,.bootOrbit:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#a9bbc4;box-shadow:0 0 12px rgba(169,187,196,.55)}
+.bootOrbit:before{left:18%;top:8%}.bootOrbit:after{right:12%;bottom:16%;width:3px;height:3px}
+.orbitA{width:440px;height:150px;right:-80px;top:24%;animation:aurumOrbit 30s linear infinite}
+.orbitB{width:340px;height:112px;right:-20px;top:31%;transform:rotate(36deg);animation:aurumOrbitReverse 38s linear infinite}
+.bootLightBeam{position:absolute;top:-25%;bottom:-25%;width:1px;background:linear-gradient(transparent,rgba(143,168,181,.2),transparent);box-shadow:0 0 16px rgba(143,168,181,.12);opacity:0;animation:aurumBeamTravel 11s ease-in-out infinite}
+.beamA{left:18%;animation-delay:-2s}.beamB{left:78%;animation-delay:-7s;animation-duration:14s}
+.bootEdgeData{position:absolute;display:flex;flex-direction:column;gap:7px;font:8px/1.3 'IBM Plex Mono',monospace;letter-spacing:.16em;color:rgba(143,168,181,.34);text-shadow:0 0 12px rgba(143,168,181,.08)}
+.bootEdgeData b{font-weight:500;color:rgba(185,201,208,.42)}.bootEdgeData i{font-style:normal;color:rgba(143,168,181,.23)}
+.edgeLeft{left:4.2%;top:38%;animation:aurumDataBlink 6s ease-in-out infinite}.edgeRight{right:4.2%;bottom:25%;text-align:right;animation:aurumDataBlink 7s ease-in-out infinite -2s}
+.bootSignal{position:absolute;width:5px;height:5px;border:1px solid rgba(173,195,205,.6);border-radius:50%;box-shadow:0 0 0 5px rgba(143,168,181,.04),0 0 15px rgba(143,168,181,.22);animation:aurumSignalPulse 3.8s ease-out infinite}
+.signalA{left:23%;top:22%}.signalB{right:27%;top:68%;animation-delay:-1.4s}.signalC{left:67%;bottom:14%;animation-delay:-2.7s}
+/* Access field: live key feedback, scanning edge and small mechanical responses. */
+.bootAuth{position:relative;overflow:hidden;transform-origin:50% 0}
+.bootAuth:not(.hidden){animation:aurumAuthReveal .62s cubic-bezier(.16,.84,.24,1) both}
+.bootAuth:before{content:"";position:absolute;top:0;left:-35%;width:28%;height:1px;background:linear-gradient(90deg,transparent,#aebfc7,transparent);opacity:0;pointer-events:none}
+.bootAuth:focus-within:before{opacity:1;animation:aurumAuthSweep 2.8s ease-in-out infinite}
+.authLabel{display:flex;align-items:center;gap:9px}
+.authPulseDot{width:5px;height:5px;border-radius:50%;background:#92aab5;box-shadow:0 0 9px rgba(146,170,181,.5);animation:aurumAuthDot 1.8s ease-in-out infinite}
+.authRow{gap:7px}
+.authPrefix{white-space:nowrap;margin-right:2px;color:#8fa8b5!important}
+.authRow input{height:39px;transition:border-color .22s,box-shadow .22s,background .22s,letter-spacing .22s;text-transform:uppercase;letter-spacing:.16em}
+.authRow input::placeholder{color:#58636a;letter-spacing:.11em}
+.authRow input:focus{border-color:#8199a5!important;box-shadow:0 0 0 1px rgba(143,168,181,.16),0 0 24px rgba(143,168,181,.08)!important;background:#080c0f!important}
+.authRow button{height:39px;position:relative;overflow:hidden;white-space:nowrap;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+.authRow button:after{content:"";position:absolute;inset:0;transform:translateX(-120%);background:linear-gradient(100deg,transparent,rgba(210,225,232,.12),transparent);transition:transform .55s}
+.authRow button:hover:after{transform:translateX(120%)}
+.authRow button:active{transform:translateY(1px)}
+.authRow button:disabled{opacity:.55;cursor:wait}
+.authToggle{padding-inline:10px!important;color:#93a5ae!important}
+.authTelemetry{display:flex;justify-content:space-between;gap:12px;margin-top:9px;color:#515e65;font:7px/1.4 'IBM Plex Mono',monospace;letter-spacing:.12em}
+#authState{color:#8499a3;transition:color .2s}
+.authMeter{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin-top:7px;height:3px}
+.authMeter i{display:block;background:rgba(143,168,181,.12);transition:background .18s,box-shadow .18s}
+.authMeter i.filled{background:#91aab5;box-shadow:0 0 7px rgba(145,170,181,.3)}
+.authVerifyTrack{height:1px;margin-top:10px;background:rgba(143,168,181,.12);overflow:hidden}
+.authVerifyTrack i{display:block;width:0;height:100%;background:#a9bac2;box-shadow:0 0 10px rgba(169,186,194,.4);transition:width .34s ease}
+.authHint{font-size:8px;line-height:1.6}
+.bootAuth.denied{animation:aurumAuthShake .38s ease both;border-color:rgba(172,112,105,.6)!important;box-shadow:0 0 20px rgba(172,112,105,.08)}
+.bootAuth.denied #authState{color:#c28b82}
+.bootAuth.denied .authMeter i.filled{background:#a86f68;box-shadow:0 0 7px rgba(168,111,104,.28)}
+.bootAuth.checking{border-color:rgba(143,168,181,.55)!important;box-shadow:0 0 28px rgba(143,168,181,.09)}
+.bootAuth.checking .authPulseDot{animation-duration:.45s}
+.bootAuth.accepted{border-color:rgba(151,183,173,.58)!important;box-shadow:0 0 30px rgba(151,183,173,.11)}
+.bootAuth.accepted #authState{color:#a7c3b7}
+.boot.auth-checking .bootFrame{animation:aurumFrameCheck .8s ease-in-out infinite alternate}
+.boot.auth-approved .bootFrame{box-shadow:0 0 0 1px rgba(151,183,173,.12),0 0 46px rgba(151,183,173,.12),0 40px 140px rgba(0,0,0,.7)!important}
+.boot.auth-approved .bootCorner{border-color:#9bb8ad}
+.boot.auth-approved .bootProgress i{background:#a7c3b7!important}
+@keyframes aurumGridDrift{from{background-position:0 0,0 0}to{background-position:0 76px,76px 0}}
+@keyframes aurumRadarSpin{to{transform:rotate(360deg)}}
+@keyframes aurumRadarBreath{0%,100%{opacity:.25;transform:scale(.97)}50%{opacity:.55;transform:scale(1.03)}}
+@keyframes aurumOrbit{to{transform:rotate(335deg)}}
+@keyframes aurumOrbitReverse{to{transform:rotate(-324deg)}}
+@keyframes aurumBeamTravel{0%,100%{opacity:0;transform:translateY(-8%)}35%,65%{opacity:.55}50%{transform:translateY(8%)}}
+@keyframes aurumDataBlink{0%,100%{opacity:.35}50%{opacity:.75}}
+@keyframes aurumSignalPulse{0%{transform:scale(.7);opacity:0}25%{opacity:.8}100%{transform:scale(2.4);opacity:0}}
+@keyframes aurumAuthReveal{from{opacity:0;transform:translateY(12px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes aurumAuthSweep{0%{left:-35%}65%,100%{left:110%}}
+@keyframes aurumAuthDot{50%{opacity:.35;box-shadow:0 0 2px rgba(146,170,181,.25)}}
+@keyframes aurumAuthShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes aurumFrameCheck{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+@media(max-width:900px){.bootRadar{right:-8%;top:8%;width:45vw}.bootEdgeData{display:none}.orbitA,.orbitB{right:-220px}}
+@media(max-width:620px){.boot{padding:10px}.bootFrame{width:100%;height:min(780px,94vh)}.bootHeader{padding:0 14px}.bootAuth{padding:11px}.authRow{flex-wrap:wrap}.authPrefix{width:100%;margin:0}.authRow input{flex:1 1 100%;width:100%}.authRow button{flex:1}.authTelemetry{font-size:6px;letter-spacing:.06em}.bootConsole{height:115px}.bootRadar{width:62vw;right:-25%;top:4%}}
+@media(prefers-reduced-motion:reduce){.bootPerspectiveGrid,.bootRadar,.bootRadar span,.bootOrbit,.bootLightBeam,.bootEdgeData,.bootSignal,.authPulseDot{animation:none!important}.bootAuth:not(.hidden){animation:none!important}}
+</style>
+
+
+<style id="aurum-v19-interface-motion">
+/* V19 | Keep the boot composition fixed when the operator key panel appears. */
+#boot .bootCenter{position:relative;min-height:0}
+#boot .bootAuth{
+  position:absolute!important;
+  left:clamp(22px,6vw,80px)!important;
+  right:clamp(22px,6vw,80px)!important;
+  bottom:42px!important;
+  width:auto!important;
+  max-width:700px!important;
+  margin:0!important;
+  z-index:8;
+}
+@media(max-height:820px) and (min-width:701px){
+  #boot .bootConsole{height:145px!important}
+}
+@media(max-width:700px){
+  #boot .bootAuth{left:18px!important;right:18px!important;bottom:42px!important;max-width:none!important}
+  #boot .bootConsole{height:100px!important}
+}
+#boot.boot-departing{opacity:0;filter:blur(3px);transition:opacity .42s ease,filter .42s ease;pointer-events:none}
+#boot.boot-departing .bootFrame{opacity:0;filter:blur(5px);transform:scale(.985);transition:opacity .38s ease,filter .38s ease,transform .38s ease}
+
+/* The Russian profile labels use the same Jura family as the main dossier text. */
+.identity-grid .data-label{
+  color:#91a0a7!important;
+  font-family:'Jura','Segoe UI',sans-serif!important;
+  font-size:11.5px!important;
+  font-weight:600!important;
+  line-height:1.6!important;
+  letter-spacing:.035em!important;
+}
+.identity-grid .data-value{
+  font-family:'Jura','Segoe UI',sans-serif!important;
+  font-weight:600!important;
+}
+
+/* Subtle ambient layer behind the personnel portal. */
+.app{isolation:isolate;overflow:hidden}
+.app-atmosphere{
+  position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 72% 18%,rgba(143,168,181,.055),transparent 38%),
+    radial-gradient(ellipse at 18% 82%,rgba(113,132,144,.035),transparent 42%);
+}
+.app-atmosphere::before{
+  content:"";position:absolute;inset:-28%;
+  background-image:
+    linear-gradient(rgba(143,168,181,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(143,168,181,.085) 1px,transparent 1px);
+  background-size:76px 76px;
+  opacity:.22;
+  mask-image:radial-gradient(ellipse at 50% 48%,#000 0%,rgba(0,0,0,.7) 42%,transparent 78%);
+  animation:appGridDrift 42s linear infinite;
+}
+.app-atmosphere::after{
+  content:"";position:absolute;left:0;right:0;top:-18%;height:17%;
+  background:linear-gradient(180deg,transparent,rgba(143,168,181,.055),transparent);
+  opacity:.55;animation:appScanPass 18s linear infinite;
+}
+#appNetwork{
+  position:absolute;inset:0;width:100%;height:100%;
+  opacity:.42;mix-blend-mode:screen;
+}
+.app-ambient-orbit{
+  position:absolute;border:1px solid rgba(143,168,181,.12);
+  border-radius:50%;pointer-events:none;opacity:.36;
+}
+.app-orbit-a{
+  width:min(48vw,620px);aspect-ratio:1;right:-18vw;top:7%;
+  box-shadow:inset 0 0 45px rgba(143,168,181,.018),0 0 45px rgba(143,168,181,.012);
+  animation:appOrbitFloat 34s ease-in-out infinite alternate;
+}
+.app-orbit-a::before,.app-orbit-a::after,.app-orbit-b::before{
+  content:"";position:absolute;border:1px solid rgba(143,168,181,.10);border-radius:50%;
+}
+.app-orbit-a::before{inset:9%}
+.app-orbit-a::after{inset:21%;border-style:dashed;opacity:.55}
+.app-orbit-b{
+  width:min(30vw,390px);aspect-ratio:1;left:-13vw;bottom:-22%;
+  border-style:dashed;opacity:.18;animation:appOrbitFloat 46s ease-in-out infinite alternate-reverse;
+}
+.app-orbit-b::before{inset:13%}
+.app-ambient-glow{
+  position:absolute;width:280px;height:280px;right:17%;bottom:8%;
+  border-radius:50%;background:rgba(143,168,181,.025);
+  filter:blur(70px);animation:appGlowPulse 9s ease-in-out infinite;
+}
+.app>.topbar,.app>.layout,.app>.footer{position:relative;z-index:2}
+.app>.app-atmosphere{z-index:0}
+.app.app-pending>.topbar,.app.app-pending>.layout,.app.app-pending>.footer{
+  filter:blur(1.5px);opacity:.62;transition:filter .4s ease,opacity .4s ease;
+}
+.app.is-revealing>.topbar{animation:portalReveal .65s .05s both}
+.app.is-revealing>.layout{animation:portalReveal .8s .12s both}
+.app.is-revealing>.footer{animation:portalReveal .55s .25s both}
+#content>.pagehead{animation:portalContentReveal .55s ease both}
+#content>.legacy-grid{animation:portalContentReveal .72s .08s ease both}
+#content .dossier-section{animation:portalSectionReveal .55s ease both}
+#content .dossier-section:nth-of-type(2){animation-delay:.04s}
+#content .dossier-section:nth-of-type(3){animation-delay:.08s}
+#content .dossier-section:nth-of-type(4){animation-delay:.12s}
+#content .dossier-section:nth-of-type(5){animation-delay:.16s}
+#content .dossier-section:nth-of-type(6){animation-delay:.20s}
+#content .dossier-section:nth-of-type(7){animation-delay:.24s}
+#content .dossier-section:nth-of-type(8){animation-delay:.28s}
+
+/* Short cinematic handoff after the access key has been accepted. */
+.entry-transition{
+  position:fixed;inset:0;z-index:80;display:grid;place-items:center;
+  overflow:hidden;background:
+    radial-gradient(ellipse at 50% 46%,rgba(143,168,181,.075),transparent 42%),
+    linear-gradient(135deg,rgba(3,5,6,.985),rgba(7,10,12,.985));
+  opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s ease,filter .55s ease;
+}
+.entry-transition.active{opacity:1;visibility:visible}
+.entry-transition.leaving{opacity:0;filter:blur(8px);transform:scale(1.015)}
+.entry-transition-grid{
+  position:absolute;inset:-30%;
+  transform:perspective(650px) rotateX(58deg);
+  transform-origin:50% 50%;
+  background-image:linear-gradient(rgba(143,168,181,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(143,168,181,.10) 1px,transparent 1px);
+  background-size:58px 58px;opacity:.25;animation:entryGridTravel 16s linear infinite;
+  mask-image:radial-gradient(ellipse at center,#000 0%,transparent 72%);
+}
+.entry-transition-orbit{
+  position:absolute;width:min(56vw,650px);aspect-ratio:1;right:-8%;top:-19%;
+  border:1px solid rgba(143,168,181,.12);border-radius:50%;opacity:.48;
+  box-shadow:0 0 0 28px rgba(143,168,181,.012),0 0 0 62px rgba(143,168,181,.009);
+  animation:entryOrbitSpin 28s linear infinite;
+}
+.entry-transition-orbit::before,.entry-transition-orbit::after{
+  content:"";position:absolute;inset:12%;border:1px dashed rgba(143,168,181,.13);border-radius:50%;
+}
+.entry-transition-orbit::after{inset:29%;border-style:solid;opacity:.6}
+.entry-transition-orbit i{
+  position:absolute;left:50%;top:-4px;width:7px;height:7px;border-radius:50%;
+  background:#b9c9cf;box-shadow:0 0 18px rgba(185,201,207,.65);
+}
+.entry-transition-orbit b{
+  position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent 0 72%,rgba(143,168,181,.12) 82%,transparent 91%);
+}
+.entry-transition-frame{
+  position:relative;width:min(760px,calc(100vw - 36px));
+  border:1px solid rgba(143,168,181,.28);
+  background:rgba(4,7,9,.88);
+  box-shadow:0 28px 100px rgba(0,0,0,.58),0 0 48px rgba(143,168,181,.035);
+  backdrop-filter:blur(12px);
+}
+.entry-transition-frame::before{
+  content:"";position:absolute;inset:8px;border:1px solid rgba(143,168,181,.07);pointer-events:none;
+}
+.entry-transition-top,.entry-transition-bottom{
+  display:flex;justify-content:space-between;gap:14px;align-items:center;
+  padding:13px 20px;color:#7f9098;font:600 9px 'Jura','Segoe UI',sans-serif;letter-spacing:.11em;
+}
+.entry-transition-top{border-bottom:1px solid rgba(143,168,181,.16)}
+.entry-transition-top b{color:#c4d0d5;font-weight:700}
+.entry-transition-center{padding:42px clamp(20px,5vw,54px) 36px}
+.entry-transition-kicker{
+  color:#8a9ba3;font:600 9px 'Jura','Segoe UI',sans-serif;letter-spacing:.13em;
+}
+.entry-transition-kicker span{
+  display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;
+  background:#b2c2c8;box-shadow:0 0 12px rgba(178,194,200,.55);animation:entryDot 1.1s infinite;
+}
+.entry-transition-center h2{
+  margin:18px 0 10px;color:#e3e8ea;
+  font:600 clamp(20px,3vw,30px) 'Unbounded','Jura',sans-serif;letter-spacing:.015em;
+}
+.entry-transition-center p{
+  margin:0 0 19px;color:#9aaab1;
+  font:600 11px 'Jura','Segoe UI',sans-serif;letter-spacing:.07em;
+}
+.entry-progress{height:3px;background:#1a2226;overflow:hidden}
+.entry-progress i{
+  display:block;width:0;height:100%;
+  background:linear-gradient(90deg,#617680,#c1d0d5);
+  box-shadow:0 0 15px rgba(164,190,201,.35);transition:width .48s cubic-bezier(.2,.8,.2,1);
+}
+.entry-transition-meta{
+  display:flex;justify-content:space-between;gap:12px;margin-top:8px;
+  color:#657780;font:8px 'IBM Plex Mono',monospace;letter-spacing:.08em;
+}
+.entry-transition-meta b{color:#b6c4ca;font-weight:500}
+.entry-console{
+  display:grid;gap:7px;min-height:72px;margin-top:24px;padding-top:13px;
+  border-top:1px solid rgba(143,168,181,.13);
+  color:#778991;font:9px/1.65 'Jura','Segoe UI',sans-serif;letter-spacing:.025em;
+}
+.entry-transition-bottom{
+  border-top:1px solid rgba(143,168,181,.14);
+  background:rgba(0,0,0,.18);font-size:8px;color:#687a83;
+}
+@keyframes appGridDrift{from{background-position:0 0,0 0}to{background-position:76px 76px,-76px 0}}
+@keyframes appScanPass{0%{transform:translateY(0);opacity:0}15%{opacity:.5}85%{opacity:.35}100%{transform:translateY(700%);opacity:0}}
+@keyframes appOrbitFloat{from{transform:translate3d(0,0,0) rotate(-8deg)}to{transform:translate3d(-18px,14px,0) rotate(8deg)}}
+@keyframes appGlowPulse{0%,100%{opacity:.35;transform:scale(.88)}50%{opacity:.8;transform:scale(1.12)}}
+@keyframes portalReveal{from{opacity:0;transform:translateY(9px);filter:blur(3px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes portalContentReveal{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes portalSectionReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes entryGridTravel{from{background-position:0 0,0 0}to{background-position:0 58px,58px 0}}
+@keyframes entryOrbitSpin{to{transform:rotate(360deg)}}
+@keyframes entryDot{50%{opacity:.28;transform:scale(.7)}}
+@media(max-width:700px){
+  .entry-transition-frame{width:calc(100vw - 22px)}
+  .entry-transition-center{padding:30px 19px 25px}
+  .entry-transition-top,.entry-transition-bottom{padding:11px 13px;font-size:7px}
+  .entry-transition-top span:last-child{display:none}
+  .entry-transition-bottom span:last-child{display:none}
+  .app-orbit-a{width:85vw;right:-43vw}
+  .app-orbit-b{width:58vw;left:-30vw}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-atmosphere::before,.app-atmosphere::after,.app-ambient-orbit,.app-ambient-glow,
+  .entry-transition-grid,.entry-transition-orbit,.entry-transition-kicker span,
+  #content>.pagehead,#content>.legacy-grid,#content .dossier-section,
+  .app.is-revealing>.topbar,.app.is-revealing>.layout,.app.is-revealing>.footer{
+    animation:none!important;transition:none!important;
+  }
+}
+</style>
+
+
+<style id="aurum-v20-compact-auth">
+/* V20 | Compact operator key panel. Keep the existing boot animation and layout intact. */
+#boot .bootAuth{
+  position:absolute!important;
+  left:clamp(22px,6vw,80px)!important;
+  right:auto!important;
+  bottom:42px!important;
+  width:min(520px,calc(100% - clamp(22px,6vw,80px) - 28px))!important;
+  max-width:520px!important;
+  margin:0!important;
+  padding:10px 11px!important;
+  border-radius:0!important;
+  box-shadow:0 10px 34px rgba(0,0,0,.22), inset 0 1px 0 rgba(220,232,238,.025)!important;
+}
+#boot .authLabel{
+  margin-bottom:8px!important;
+  font-size:7.5px!important;
+  letter-spacing:.11em!important;
+}
+#boot .authRow{
+  gap:6px!important;
+}
+#boot .authPrefix{
+  font-size:9px!important;
+  padding:7px 0!important;
+  margin-right:1px!important;
+}
+#boot .authRow input{
+  height:35px!important;
+  min-height:35px!important;
+  padding:8px 9px!important;
+  font-size:9px!important;
+  letter-spacing:.12em!important;
+}
+#boot .authRow button{
+  height:35px!important;
+  min-height:35px!important;
+  padding:0 10px!important;
+  margin-left:0!important;
+  font-size:8px!important;
+}
+#boot .authTelemetry{
+  margin-top:7px!important;
+  gap:8px!important;
+  font-size:6.5px!important;
+  letter-spacing:.075em!important;
+}
+#boot .authMeter{
+  margin-top:6px!important;
+  height:2px!important;
+  gap:3px!important;
+}
+#boot .authVerifyTrack{
+  margin-top:7px!important;
+}
+#boot .authHint{
+  margin-top:6px!important;
+  font-size:7px!important;
+  line-height:1.45!important;
+}
+@media(max-width:700px){
+  #boot .bootAuth{
+    left:18px!important;
+    right:18px!important;
+    bottom:36px!important;
+    width:auto!important;
+    max-width:none!important;
+    padding:10px!important;
+  }
+  #boot .authRow{
+    flex-wrap:wrap!important;
+  }
+  #boot .authPrefix{
+    width:100%!important;
+    padding:0!important;
+    margin:0!important;
+  }
+  #boot .authRow input{
+    flex:1 1 100%!important;
+    width:100%!important;
+  }
+  #boot .authRow button{
+    flex:1 1 0!important;
+    margin:0!important;
+  }
+  #boot .authTelemetry{
+    font-size:6px!important;
+    gap:5px!important;
+  }
+}
+</style>
+
+</head>
+<body>
+<div id="noise"></div><div id="scan"></div><div id="vignette"></div><div id="glitch"></div>
+
+<section class="boot" id="boot">
+<canvas id="bootMatrix" aria-hidden="true"></canvas>
+<canvas id="bootNetwork" aria-hidden="true"></canvas>
+<div class="bootAtmosphere" aria-hidden="true">
+  <div class="bootPerspectiveGrid"></div>
+  <div class="bootRadar"><i></i><b></b><span></span></div>
+  <div class="bootOrbit orbitA"></div><div class="bootOrbit orbitB"></div>
+  <div class="bootLightBeam beamA"></div><div class="bootLightBeam beamB"></div>
+  <div class="bootEdgeData edgeLeft"><span>КАНАЛ / 04</span><b>TDOS-NET</b><i>СИНХРОНИЗАЦИЯ</i></div>
+  <div class="bootEdgeData edgeRight"><span>УЗЕЛ / 07</span><b>ЗАЩИТА АКТИВНА</b><i>2057.08.11</i></div>
+  <div class="bootSignal signalA"></div><div class="bootSignal signalB"></div><div class="bootSignal signalC"></div>
+</div>
+<div class="bootScan"></div>
+<div class="bootNoise"></div>
+<div class="bootVignette"></div>
+<div class="bootFrame">
+<div class="bootCorner tl"></div><div class="bootCorner tr"></div>
+<div class="bootCorner bl"></div><div class="bootCorner br"></div>
+<div class="bootHeader">
+<div class="bootLogo">
+<span class="bootLogoMark"></span>
+<div>
+<div class="bootAgency">T.D.O.S. | L.A.S.</div>
+<div class="bootSub">THE DEPARTMENT OF SUPERVISION</div>
+</div>
+</div>
+<div class="bootTelemetry">
+<span>YEAR <b>2057</b></span>
+<span id="bootClock">00:00:00</span>
+</div>
+</div>
+<div class="bootCenter">
+<div class="bootStatusLine"><span class="pulseDot"></span>ЗАЩИЩЁННЫЙ КОНТУР | ПОДКЛЮЧЕНИЕ</div>
+<div class="bootTitle" id="bootTitle">ИНИЦИАЛИЗАЦИЯ</div>
+<div class="bootSubtitle" id="bootSubtitle">Подготовка защищённого соединения</div>
+<div class="bootHex" id="bootHex">7F 04 A9 31 | 00 57 | L.A.S.</div>
+<div class="bootProgressWrap">
+<div class="bootProgressMeta"><span id="bootStage">ПОДГОТОВКА</span><span id="bootPct">00%</span></div>
+<div class="bootProgress"><i id="bootProgress"></i><b id="bootProgressNoise"></b></div>
+</div>
+<div class="bootConsole" id="bootConsole"></div>
+
+</div>
+<div class="bootAuth hidden" id="codeGate">
+<div class="authLabel"><span class="authPulseDot"></span>ТРЕБУЕТСЯ ПОДТВЕРЖДЕНИЕ ОПЕРАТОРА</div>
+<div class="authRow">
+  <div class="authPrefix">КЛЮЧ |</div>
+  <input type="password" autocomplete="off" autocapitalize="characters" id="accessCode" placeholder="ВВЕДИТЕ КОД ДОПУСКА" spellcheck="false" maxlength="32" aria-label="Код допуска оператора"/>
+  <button type="button" class="authToggle" id="toggleCodeVisibility" aria-pressed="false">ПОКАЗАТЬ</button>
+  <button type="button" id="authorize">ПОДТВЕРДИТЬ</button>
+</div>
+<div class="authTelemetry">
+  <span>УЗЕЛ: TDOS-04</span>
+  <span id="authLength">0 СИМВОЛОВ</span>
+  <span id="authState" aria-live="polite">ОЖИДАНИЕ ВВОДА</span>
+</div>
+<div class="authMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="authVerifyTrack"><i id="authVerifyProgress"></i></div>
+<div class="authHint" id="authHint">Введите персональный ключ оператора. Попытка подключения будет зарегистрирована в журнале.</div>
+</div>
+<div class="bootFooter">
+<span>ВНУТРЕННЯЯ СЕТЬ | ДОСТУП ОГРАНИЧЕН</span>
+<span id="bootFooterStatus">ПРОВЕРКА СИСТЕМЫ</span>
+<span>T.D.O.S. | L.A.S.-IV</span>
+</div>
+</div>
+</section>
+
+<div class="app hidden" id="app">
+<div class="app-atmosphere" aria-hidden="true">
+  <canvas id="appNetwork"></canvas>
+  <div class="app-ambient-orbit app-orbit-a"></div>
+  <div class="app-ambient-orbit app-orbit-b"></div>
+  <div class="app-ambient-glow"></div>
+</div>
+
+<header class="topbar">
+  <div class="brand"><span>T.D.O.S. | L.A.S.</span><small>THE DEPARTMENT OF SUPERVISION</small></div>
+  <div class="topmeta"><span>УРОВЕНЬ ДОСТУПА <b>КОНФИДЕНЦИАЛЬНО</b></span><span>СЕАНС <b id="sessionId">----</b></span><span class="signal">● СВЯЗЬ <b>СТАБИЛЬНА</b></span></div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="navlabel">ВНУТРЕННЯЯ СЕТЬ</div>
+  <nav class="nav" id="nav"><button class="active" data-page="charter">ОСНОВНАЯ ИНФОРМАЦИЯ</button><button data-page="biography">БИОГРАФИЯ</button></nav>
+  <div class="sidebar-note">ВНУТРЕННИЙ АРХИВ<br>МАТЕРИАЛЫ ПРЕДНАЗНАЧЕНЫ ДЛЯ СЛУЖЕБНОГО ИСПОЛЬЗОВАНИЯ.<br><br>Несанкционированное распространение запрещено.</div>
+</aside>
+
+<main class="content" id="content"></main>
+
+<aside class="rightbar">
+  <div class="sectionlabel">МОНИТОР СЕТИ</div>
+  <div class="panel" style="margin-top:10px">
+    <div class="signalbox">
+      NODE-01 <span style="float:right">В СЕТИ</span><div class="bar"><i style="width:98%"></i></div>
+      NODE-02 <span style="float:right">В СЕТИ</span><div class="bar"><i style="width:94%"></i></div>
+      NODE-03 <span style="float:right;color:#7b868e">НЕСТАБИЛЕН</span><div class="bar amber"><i style="width:67%"></i></div>
+      NODE-04 <span style="float:right">В СЕТИ</span><div class="bar"><i style="width:91%"></i></div>
+      NODE-05 <span style="float:right;color:#586066">ОТКЛЮЧЁН</span><div class="bar red"><i style="width:12%"></i></div>
+    </div>
+  </div>
+  <div class="sectionlabel">ОПЕРАТИВНОЕ СОСТОЯНИЕ</div>
+  <div class="panel" style="margin-top:10px">
+    <div class="signalbox">
+      ПОДРАЗДЕЛЕНИЕ <span style="float:right;color:#a8b8c0">T.D.O.S. | L.A.S.</span><br>
+      ДЕПАРТАМЕНТ <span style="float:right">L.A.S.</span><br>
+      СТАТУС <span style="float:right;color:#a8b8c0">RECRUIT</span><br>
+      ДОСТУП <span style="float:right;color:#a8b8c0">КОНФИДЕНЦИАЛЬНО</span>
+    </div>
+  </div>
+  <div class="notice"><strong>УВЕДОМЛЕНИЕ БЕЗОПАСНОСТИ | SEC-57-0811</strong>Личное дело сотрудника синхронизировано с внутренним архивом. Статус подразделения: RECRUIT.</div>
+  <div class="sectionlabel">ЖУРНАЛ СОБЫТИЙ</div>
+  <div class="panel" style="margin-top:10px"><div class="feed" id="liveFeed"></div></div>
+  <div class="rightbar-author-mark"><span>DESIGN SIGNATURE</span><b>BY .MASTIKA_</b></div>
+</aside>
+</div>
+
+<footer class="footer"><span>T.D.O.S. | L.A.S. <b>ВНУТРЕННЯЯ СЛУЖЕБНАЯ СЕТЬ</b></span><span id="clock">2057-08-11 | 00:00:00</span><span>АВТОРИЗАЦИЯ <b>L.A.S. | T.D.O.S.</b> | СЕАНС АКТИВЕН</span></footer>
+
+<div class="entry-transition hidden" id="entryTransition" aria-hidden="true">
+  <div class="entry-transition-grid"></div>
+  <div class="entry-transition-orbit"><i></i><b></b></div>
+  <div class="entry-transition-frame">
+    <div class="entry-transition-top">
+      <span>T.D.O.S. | L.A.S.</span>
+      <span>ВНУТРЕННИЙ КОНТУР <b>TDOS-04</b></span>
+    </div>
+    <div class="entry-transition-center">
+      <div class="entry-transition-kicker"><span></span> ПЕРЕДАЧА УПРАВЛЕНИЯ | ЗАЩИЩЁННЫЙ СЕАНС</div>
+      <h2>ПОДКЛЮЧЕНИЕ К СЕТИ</h2>
+      <p id="entryStage">ПОДГОТОВКА РАБОЧЕГО ПРОСТРАНСТВА</p>
+      <div class="entry-progress"><i id="entryProgress"></i></div>
+      <div class="entry-transition-meta"><span>СИНХРОНИЗАЦИЯ ДАННЫХ</span><b id="entryPercent">00%</b></div>
+      <div class="entry-console" id="entryConsole" aria-live="polite"></div>
+    </div>
+    <div class="entry-transition-bottom"><span>ЛИЧНОЕ ДЕЛО | ДОСТУП ПОДТВЕРЖДЁН</span><span>КАНАЛ АКТИВИРУЕТСЯ</span></div>
+  </div>
+</div>
+</div>
+
+<div class="modal hidden" id="modal"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle"></h2><button class="close" id="closeModal">×</button></div><div class="modalbody" id="modalBody"></div><div class="modalfoot">ФАКТ ДОСТУПА БУДЕТ ЗАПИСАН В ЖУРНАЛ ДЕЙСТВИЙ</div></div></div>
+<div class="toast" id="toast"><div class="t" id="toastTitle"></div><div class="m" id="toastMsg"></div></div>
+
+<script>
+(() => {
+"use strict";
+
+const state={page:"charter", accepted:new Set(), audit:[], booted:false};
+const $=s=>document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;", "'":"&#039;"}[c]))}
+function uid(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function now(){return new Date().toLocaleTimeString("ru-RU",{hour12:false})}
+function glitch(){const g=$("#glitch");if(!g)return;g.classList.add("on");setTimeout(()=>g.classList.remove("on"),190)}
+function toast(title,msg){$("#toastTitle").textContent=title;$("#toastMsg").textContent=msg;$("#toast").classList.add("show");setTimeout(()=>$("#toast").classList.remove("show"),3500)}
+function log(type,msg){audit.unshift([now(),type,msg]);if(audit.length>30)audit.pop();renderRightFeed()}
+function head(kicker,title,actions=""){return `<div class="pagehead"><div><div class="kicker">${kicker}</div><h1>${title}</h1></div><div class="pageactions">${actions}</div></div>`}
+const content=$("#content"), modal=$("#modal");
+const LEGACY_PAGES={charter:`
+<section class="panel legacy-panel dossier-panel">
+<div class="panelhead"><span>01 | ИДЕНТИФИКАЦИОННОЕ ДОСЬЕ</span><span class="minor">PERSONNEL RECORD | 2057</span></div>
+<div class="legacy-content dossier-text">
+<div class="dossier-hero"><div><div class="dossier-eyebrow">AURUM CORP. | T.D.O.S. | L.A.S.</div><h2 class="profile-name">ФЕТОВ АНДРЕЙ НИКОЛАЕВИЧ</h2><div class="profile-subtitle">ЛИЧНОЕ ДЕЛО СОТРУДНИКА · ВНУТРЕННИЙ АРХИВ</div></div><div class="profile-stamp"><span class="stamp-top">ТЕКУЩИЙ СТАТУС</span><b>RECRUIT</b><span class="stamp-bottom">THE RECRUITS | L.A.S.</span></div></div>
+<div class="identity-grid">
+<div class="data-field"><span class="data-label">Ф.И.О.</span><span class="data-value">Фетов Андрей Николаевич</span></div>
+<div class="data-field"><span class="data-label">Пол</span><span class="data-value">Мужской</span></div>
+<div class="data-field"><span class="data-label">Возраст</span><span class="data-value">25 лет</span></div>
+<div class="data-field"><span class="data-label">Дата рождения</span><span class="data-value">14.07.2032</span></div>
+<div class="data-field"><span class="data-label">Место рождения</span><span class="data-value">Россия, Екатеринбург</span></div>
+<div class="data-field"><span class="data-label">Рост | вес</span><span class="data-value">178 см | 74 кг</span></div>
+<div class="data-field"><span class="data-label">Телосложение</span><span class="data-value">Атлетическое</span></div>
+<div class="data-field"><span class="data-label">Образование</span><span class="data-value">Высшее медицинское, лечебное дело</span></div>
+<div class="data-field"><span class="data-label">Специализация</span><span class="data-value">Хирургическая практика, медицинское сопровождение</span></div>
+<div class="data-field"><span class="data-label">Подразделение</span><span class="data-value">T.D.O.S. | L.A.S.</span></div>
+<div class="data-field"><span class="data-label">Должность</span><span class="data-value">Recruit</span></div>
+<div class="data-field"><span class="data-label">Статус дела</span><span class="data-value"><span class="inline-status"><i></i> АКТИВНО</span></span></div>
+</div>
+<section class="dossier-section"><div class="dossier-section-title">ВНЕШНОСТЬ</div>
+<p>Андрей — мужчина среднего роста, атлетичного телосложения. Его внешность не производит нарочито грозного впечатления: в ней скорее заметны собранность и привычка держаться спокойно. Светлые волосы, ближе к блонду, обычно лежат немного небрежно и могут падать на лоб. Голубые глаза имеют холодный оттенок; взгляд внимательный, иногда кажется изучающим — Андрей часто замечает детали, на которые другие не обращают внимания.</p>
+<p>Кожа светлая, на скулах иногда проступает лёгкий румянец. На левом предплечье находится небольшой шрам, оставшийся после попадания осколка. Он не пытается скрывать его и не придаёт ему особого значения: для Андрея это всего лишь напоминание о том, что даже небольшая случайность может оставить след надолго. В повседневной обстановке его движения сдержанные и экономные; во время работы он старается не делать ничего лишнего.</p></section>
+<section class="dossier-section"><div class="dossier-section-title">ХАРАКТЕР И ВНУТРЕННИЙ МИР</div>
+<p>В основе характера Андрея лежат рассудительность, наблюдательность и выраженная потребность в понятных правилах. Он предпочитает сначала разобраться в обстоятельствах, а уже потом делать выводы. В работе это помогает ему сохранять хладнокровие и не поддаваться первой эмоциональной реакции. Он привык проверять информацию, сопоставлять показания и обращать внимание на мелочи, которые могут изменить общую картину.</p>
+<p>При этом его нельзя назвать бесчувственным или равнодушным человеком. Андрей способен привязываться к людям, ценит надёжность и особенно остро реагирует на несправедливое отношение к тем, кто не может защитить себя самостоятельно. Он не всегда умеет выражать сочувствие словами, поэтому чаще проявляет его поступками: остаётся рядом, берёт на себя часть работы, помогает разобраться с проблемой.</p>
+<p>Его принципиальность одновременно является достоинством и слабостью. Если Андрей считает, что нарушены правила или чьи-то полномочия используются неправомерно, ему трудно просто отойти в сторону. Он может спорить с руководством, даже понимая возможные последствия. Иногда это делает его излишне прямолинейным и упрямым. Ему бывает сложно вовремя остановить спор, особенно если он уверен, что речь идёт не о личной обиде, а о принципе.</p>
+<p>С годами Андрей научился контролировать внешние эмоции, но не избавился от привычки долго прокручивать неприятные разговоры и решения в голове. Он не любит неопределённость, тяжело переносит безответственность и плохо относится к людям, которые требуют беспрекословного подчинения, но сами не готовы отвечать за собственные действия.</p></section>
+<section class="dossier-section"><div class="dossier-section-title">ПРОФЕССИОНАЛЬНЫЕ КАЧЕСТВА</div>
+<p>Медицинское образование сформировало у Андрея внимательность к состоянию человека, аккуратность и привычку действовать последовательно. Практика в хирургическом направлении научила его сохранять концентрацию в напряжённой обстановке, не торопиться с выводами и понимать цену ошибки. Служба в T.F.B. добавила дисциплину, физическую подготовку и опыт работы в составе боевого подразделения. Работа в L.A.S. стала для него возможностью развивать другую сторону своих навыков — анализировать действия людей через правила, регламенты и ответственность.</p>
+<p>Андрей не считает себя универсальным специалистом. Он понимает, что медицинская подготовка, боевая служба и знание внутренних положений — разные области, в каждой из которых необходимо постоянно учиться. Он скорее доверяет наработанному опыту и проверенным процедурам, чем собственной уверенности.</p></section>
+<section class="dossier-section"><div class="dossier-section-title">ЛИЧНЫЕ ПРИВЫЧКИ И ИНТЕРЕСЫ</div>
+<p>В свободное время Андрей читает медицинскую литературу, следит за профессиональными материалами и время от времени возвращается к изучению нормативных документов. Ему нравится разбираться в сложных формулировках и находить взаимосвязь между отдельными пунктами правил. Это занятие помогает ему отвлечься от повседневной суеты, хотя со стороны может показаться продолжением работы.</p>
+<p>Он ценит спокойную обстановку, порядок на рабочем месте и заранее понятный план действий. Не любит, когда инструменты или документы лежат не на своих местах. В общении может пошутить и поддержать разговор, но редко становится центром внимания. К незнакомым людям сначала присматривается, предпочитая не раскрывать личное раньше времени.</p></section>
+<section class="dossier-section"><div class="dossier-section-title">СТРАХИ И УЯЗВИМОСТИ</div>
+<p>Главный страх Андрея связан не столько с физической опасностью, сколько с возможностью допустить ошибку, последствия которой придётся пережить другим. В медицине это может быть неверное решение, в службе — недооценённая угроза, а в работе с документами — поспешный вывод, способный повлиять на судьбу человека. Из-за этого он порой берёт на себя больше ответственности, чем от него требуется.</p>
+<p>Он также боится потерять контроль над ситуацией и оказаться бесполезным в момент, когда от него ждут помощи. Пережитые события оставили след в виде периодических нарушений сна и эпизодической тревожности. Андрей не любит говорить об этом открыто и старается не позволять личным переживаниям влиять на исполнение обязанностей.</p></section>
+<section class="dossier-section"><div class="dossier-section-title">МЕДИЦИНСКИЕ СВЕДЕНИЯ</div>
+<p>В личном медицинском деле отмечена лёгкая форма посттравматического стрессового расстройства: периодические нарушения сна и редкие приступы тревожности после перенесённого травмирующего события. Состояние компенсировано медикаментозной поддержкой и психотерапией. В обычной деятельности Андрей сохраняет работоспособность; при повышенной нагрузке симптомы могут проявляться заметнее.</p></section>
+
+
+</div></section>
+`,biography:`
+<section class="panel legacy-panel dossier-panel biography-panel">
+<div class="panelhead"><span>02 | БИОГРАФИЧЕСКАЯ СПРАВКА</span><span class="minor">PERSONNEL HISTORY | 2032—2057</span></div>
+<div class="legacy-content dossier-text">
+<div class="bio-cover"><div class="dossier-eyebrow">ARCHIVE | PERSONAL HISTORY | AURUM CORP.</div><h2>ФЕТОВ АНДРЕЙ НИКОЛАЕВИЧ</h2><p>История сотрудника, чья профессиональная жизнь прошла через медицину, научную работу, боевую службу и внутренний контроль.</p><div class="bio-cover-meta"><span>ДАТА РОЖДЕНИЯ: 14.07.2032</span><span>МЕСТО РОЖДЕНИЯ: ЕКАТЕРИНБУРГ</span><span>ТЕКУЩИЙ СТАТУС: RECRUIT | L.A.S.</span></div></div>
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">01</span> ВВЕДЕНИЕ | 2057 ГОД</div>
+<p>К 2057 году Андрей Фетов успел сменить несколько направлений службы. За его плечами была медицинская практика, работа в научной среде, годы в составе Task Force Berserk, служба в специальном отряде Alpha “B” и руководство медицинским подразделением Phoneutria. Каждый из этих этапов оставил в нём что-то своё: от привычки внимательно следить за состоянием человека до умения сохранять собранность в напряжённой обстановке.</p>
+<p>Сейчас Андрей находится на новом этапе — он принят в T.D.O.S. L.A.S. и проходит начальную ступень службы в подотделе The Recruits, имея статус Recruit. Для него это не просто очередная смена места работы. После истории с прежним командованием он стал иначе смотреть на дисциплину, полномочия и ответственность. Раньше ему казалось, что порядок прежде всего зависит от людей, которые готовы его поддерживать. Теперь он понимает: одного желания недостаточно. Нужны понятные нормы, последовательность в их применении и готовность требовать соблюдения правил не только от подчинённых, но и от тех, кто занимает руководящие должности.</p>
+<p>Чтобы понять, почему Андрей оказался именно здесь, необходимо вернуться к началу его жизни — задолго до службы в корпорации.</p></section>
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">02</span> ДЕТСТВО И СЕМЬЯ</div>
+<p>Андрей родился 14 июля 2032 года в Екатеринбурге, в семье, для которой медицина никогда не была просто профессией. Его мать работала терапевтом, отец — хирургом. Поэтому больничная жизнь с ранних лет была для него чем-то привычным, хотя родители старались не превращать дом в продолжение рабочего места. В разговорах за ужином всё равно нередко появлялись истории о тяжёлых сменах, сложных пациентах и решениях, которые приходилось принимать быстро.</p>
+<p>В детстве Андрей часто ждал родителей после работы. Иногда мать возвращалась домой настолько уставшей, что почти сразу засыпала, а отец мог задержаться из-за срочной операции. Мальчик не всегда понимал, почему взрослые так много времени проводят в больнице, но постепенно привык к мысли, что их работа требует не только знаний, но и большой выдержки. От отца он часто слышал одну фразу: «В медицине мелочей не бывает». Тогда она казалась обычным наставлением, но со временем стала одним из принципов, на которые Андрей опирался в собственной жизни.</p>
+<p>По характеру он рос спокойным и немного замкнутым ребёнком. В школе не стремился быть самым заметным, редко участвовал в конфликтах и предпочитал несколько близких друзей большой компании. Учился ровно, без выдающихся успехов по всем предметам, но особенно хорошо ему давались биология и химия. Он мог долго рассматривать схемы органов, читать медицинские справочники из отцовского кабинета и задавать вопросы, на которые родители не всегда находили короткий ответ.</p>
+<p>В то же время Андрей не был ребёнком, который с ранних лет мечтал только о больнице. Ему нравились обычные вещи: прогулки, спокойные вечера, разговоры с друзьями, возможность самостоятельно разобраться в какой-нибудь задаче. Но именно медицинская среда постепенно стала для него понятной точкой опоры. Он видел, что родители устают, ошибаются, иногда сомневаются, однако всё равно возвращаются к работе, потому что от них зависят другие люди.</p></section>
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">03</span> ВТОРАЯ ВОЛНА «ЛЕММЫ»</div>
+<p>Когда Андрею было пятнадцать, его семья столкнулась с последствиями второй волны распространения штамма «Лемма». До этого он уже слышал о болезни из новостей и разговоров родителей, но происходящее казалось чем-то далёким, пока не изменился привычный ритм их собственного дома. Родители почти перестали бывать вместе с ним: мать задерживалась в госпитале, отец всё чаще оставался на дополнительных сменах, а редкие выходные проходили в попытках просто выспаться.</p>
+<p>Андрей впервые увидел, насколько сильно длительная эпидемия может изменить не только жизнь пациентов, но и тех, кто пытается им помочь. Мать однажды вернулась домой, поставила чайник и на несколько минут просто застыла у кухонного стола, словно забыла, что собиралась сделать. Отец стал заметно молчаливее. В их разговорах всё чаще звучали усталость, нехватка времени и необходимость принимать решения, для которых не существовало идеального варианта.</p>
+<p>Эти наблюдения не сделали Андрея человеком, который романтизировал медицинскую профессию. Напротив, он увидел её неприятную сторону: бессилие перед масштабом происходящего, постоянное давление и ответственность, которую невозможно полностью разделить с кем-то ещё. Но именно тогда он окончательно решил связать своё будущее с медициной. Ему хотелось не просто наблюдать за происходящим со стороны, а получить знания, которые однажды позволят ему быть полезным в подобных обстоятельствах.</p></section>
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">04</span> ОБРАЗОВАНИЕ И ПЕРВЫЕ ПРОФЕССИОНАЛЬНЫЕ ШАГИ</div>
+<p>После окончания школы Андрей поступил в Уральский государственный медицинский университет на направление «Лечебное дело». Учёба потребовала от него гораздо больше усилий, чем он ожидал. Одного интереса к биологии и привычки читать медицинские книги оказалось недостаточно: приходилось осваивать большие объёмы материала, работать с клиническими случаями, проходить практику и привыкать к тому, что знания нужно не просто запоминать, а применять в конкретных обстоятельствах.</p>
+<p>Постепенно он определился с направлением, которое привлекало его больше остальных. Его интересовала хирургия — область, в которой подготовка, точность и последовательность действий имеют непосредственное значение. Андрей понимал, что это не профессия для человека, который ищет лёгкий путь или рассчитывает всегда работать в комфортных условиях. Но именно требовательность хирургической практики ему и нравилась.</p>
+<p>Помимо медицинских дисциплин, Андрей самостоятельно изучал основы медицинского права, внутренние регламенты учреждений и порядок оформления профессиональной документации. Сначала это было скорее практическим интересом: ему хотелось понимать, кто и на каком основании принимает решения, как распределяется ответственность и почему даже правильное медицинское действие должно быть надлежащим образом зафиксировано. Со временем он заметил, что ему действительно интересно разбираться в формулировках, сопоставлять положения документов и находить разницу между тем, что предписано правилом, и тем, как его применяют на практике.</p>
+<p>В 2052 году Андрей завершил обучение и получил диплом по специальности «Лечебное дело». После выпуска он устроился в городскую клинику, где начал работать в хирургическом направлении. Это был первый серьёзный опыт, в котором теория окончательно столкнулась с повседневной реальностью медицины.</p></section>
+
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">05</span> КЛИНИКА И РАЗОЧАРОВАНИЕ В РУТИНЕ</div>
+<p>Работа в клинике оказалась намного менее упорядоченной, чем представлял себе Андрей во время учёбы. Отделение постоянно испытывало нагрузку, сотрудники работали на пределе возможностей, а обычный рабочий день редко проходил по заранее составленному плану. Одни задачи приходилось откладывать из-за срочных случаев, другие — выполнять в условиях нехватки времени и ресурсов. К этому добавлялись отчёты, согласования и многочисленные документы, без которых медицинская деятельность не могла продолжаться.</p>
+<p>Андрей не считал документацию бесполезной сама по себе. Он понимал, что медицинская ответственность требует точных записей и контроля. Его раздражало другое: постепенно оформление бумаг стало занимать столько времени, что на непосредственную работу с пациентами оставалось меньше сил, чем он ожидал. Он мог провести значительную часть смены за заполнением форм, проверкой данных и ожиданием согласований, хотя изначально пришёл в профессию ради практической помощи людям.</p>
+<p>Однажды после очередной тяжёлой смены он задержался в ординаторской. На столе лежала стопка документов, которые требовалось закрыть до конца дня. Рядом стояла давно остывшая кружка кофе. Андрей смотрел на бумаги и понимал, что снова проведёт вечер за отчётами, а не за тем, чему посвятил годы обучения. Это не было единственной причиной его ухода, но стало моментом, после которого он перестал убеждать себя, что со временем всё обязательно изменится.</p>
+<p>Примерно через полгода Андрей оставил работу в клинике и начал искать направление, в котором медицинские знания можно было бы применять в более широком масштабе. Его интересовали современные исследования, технологии и организации, располагавшие ресурсами для работы с последствиями «Леммы». Так он обратил внимание на структуры, связанные со Spunk-DShH Inc. В 2053 году ему предложили продолжить профессиональный путь в научно-исследовательской среде, и Андрей согласился.</p></section>
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">06</span> ЛАБОРАТОРНАЯ РАБОТА И ПЕРЕЛОМНЫЙ МОМЕНТ</div>
+<p>На новом месте Андрей оказался в совершенно другой рабочей обстановке. Вместо перегруженных больничных коридоров — лабораторные помещения, оборудованные рабочие зоны и доступ к материалам, которые в обычной клинике были недоступны. Его обязанности были связаны с исследовательской деятельностью: подготовкой образцов, ведением записей, анализом результатов и соблюдением установленных протоколов. Здесь ценились аккуратность, терпение и способность многократно проверять одни и те же данные.</p>
+<p>Поначалу Андрей воспринимал это как возможность наконец работать в условиях, где исследованиям уделяется достаточно внимания. Он старался вникнуть в процессы, не пропускал детали и относился к поручениям серьёзно. Но постепенно стало проявляться то, от чего он пытался уйти ещё в городской клинике. Значительная часть рабочего времени снова проходила за однообразными операциями, подсчётами, проверкой пробирок и заполнением протоколов. Работа была важной, однако Андрей всё чаще чувствовал, что его участие ограничивается небольшим фрагментом большого процесса.</p>
+<p>Он не обесценивал научный труд и не считал лабораторных сотрудников бесполезными. Он прекрасно понимал, что исследования требуют времени и редко дают быстрый результат. Проблема заключалась в другом: сам Андрей хотел видеть непосредственное следствие своих действий. Ему было тяжело мириться с ощущением, что он способен на большее, но каждый день повторяет один и тот же набор операций, почти не влияя на то, что происходит за пределами лаборатории.</p>
+<p>Переломным моментом стала одна из внештатных ситуаций в комплексе. В тот день привычный порядок работы нарушился, а сотрудники, привыкшие к лабораторной среде, внезапно оказались зависимы от действий тех, кто обеспечивал безопасность объекта. Андрей особенно остро почувствовал разницу между тем, чтобы изучать угрозу за рабочим столом, и тем, чтобы находиться рядом с людьми, которым в этот момент действительно нужна защита. Он не стал считать себя готовым бойцом только потому, что понимал медицинскую сторону происходящего. Но впервые всерьёз задумался о том, чтобы сменить направление службы.</p>
+<p>После этого Андрей начал интересоваться деятельностью Task Force Berserk. Его привлекала возможность работать не только с последствиями происшествий, но и непосредственно участвовать в обеспечении безопасности комплекса. Решение далось ему не мгновенно: он понимал, что боевое подразделение потребует совершенно иной подготовки, дисциплины и психологической устойчивости. Тем не менее он подал документы на вступление в T.F.B. и прошёл необходимый отбор.</p></section>
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">07</span> T.F.B. — TASK FORCE BERSERK</div>
+<p>Переход в T.F.B. стал для Андрея серьёзным изменением привычного образа жизни. Работа в лаборатории требовала усидчивости и точности, тогда как служба в Task Force Berserk строилась вокруг дисциплины, слаженности подразделения и готовности реагировать на угрозы комплексу. Task Force Berserk являлся отделом быстрого реагирования и главной огневой силой комплекса: его сотрудники обеспечивали защиту персонала и участвовали в отражении внешних и внутренних угроз. Здесь недостаточно было хорошо знать теорию: необходимо было поддерживать физическую форму, следовать распоряжениям, учитывать действия сослуживцев и отвечать за собственную часть общей задачи.</p>
+<p>Первые месяцы Андрей не пытался выделяться. Он понимал, что медицинский диплом не делает его подготовленным бойцом, а прежний профессиональный опыт не заменяет навыков, необходимых в подразделении быстрого реагирования. Поэтому он спокойно проходил обучение, исправлял ошибки и присматривался к тому, как работают более опытные сотрудники. Ему приходилось привыкать к иному темпу, другой системе подчинения и необходимости принимать решения в условиях ограниченного времени.</p>
+<p>Постепенно он освоился. Его сильной стороной стала не показная агрессивность, а собранность и способность сохранять внимание, когда обстановка менялась. Медицинская подготовка помогала ему оценивать состояние людей и понимать последствия травм, а привычка работать по установленным процедурам позволяла не теряться в общей организации службы. Андрей старался быть надёжным сослуживцем: выполнять порученное, не перекладывать собственные ошибки на других и не обещать того, чего не мог гарантировать.</p>
+<p>Со временем его опыт и отношение к обязанностям заметили. Андрей получил офицерскую должность. Для него это стало подтверждением того, что переход из научной среды не был случайным решением. Вместе с повышением выросла и ответственность: теперь от него ожидали не только личной дисциплины, но и умения взаимодействовать с другими сотрудниками, поддерживать порядок в работе подразделения и отвечать за принятые решения.</p>
+<p>На этом этапе Андрей уже не воспринимал службу как способ сбежать от однообразной лабораторной рутины. Он понял, что боевое подразделение — это не постоянное действие и не возможность доказать собственную исключительность. Большая часть службы по-прежнему состояла из подготовки, ожидания, проверок и выполнения обязанностей. Разница заключалась в том, что теперь он видел непосредственную связь между этой работой и безопасностью комплекса.</p></section>
+
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">08</span> ОСО ALPHA “B” — СПЕЦИАЛЬНЫЙ ОТРЯД СОПРОВОЖДЕНИЯ</div>
+<p>Следующим этапом стала служба в ОСО Alpha “B”. Попасть туда мог не каждый сотрудник: подразделение формировалось из бойцов, прошедших специальный отбор и продемонстрировавших превосходные боевые навыки. Alpha “B” относился к числу наиболее подготовленных и оснащённых подразделений Aurum. Его работа была связана с сопровождением представителей командного состава, а во время выполнения этой задачи сотрудники отряда обладали полномочиями выше, чем у других специальных отрядов и офицеров.</p>
+
+<p>Для Андрея это назначение стало возможностью проверить себя в более требовательной среде. Он не занимал руководящую должность внутри Alpha “B” и не претендовал на особое положение: он был обычным бойцом отряда, на которого распространялись общие требования к подготовке, дисциплине и исполнению задач. Его место в подразделении определялось не прежней офицерской должностью, а тем, насколько надёжно он выполнял порученную работу в составе группы.</p>
+<p>Служба в Alpha “B” заметно повлияла на его профессиональные навыки. Андрей получил опыт сопровождения, научился лучше оценивать обстановку вокруг охраняемых лиц, внимательнее относиться к перемещениям и взаимодействию внутри группы. Он стал спокойнее реагировать на напряжённые ситуации и понял, насколько важны сдержанность и точное исполнение обязанностей. В такой работе излишняя самоуверенность могла навредить не только самому сотруднику, но и тем, за чью безопасность отвечал отряд.</p>
+<p>При этом Андрей не воспринимал Alpha “B” как вершину, после которой ему больше нечему учиться. Напротив, высокий уровень подразделения постоянно напоминал ему о собственных ограничениях. Он видел рядом подготовленных бойцов, у каждого из которых был свой опыт, и старался перенимать полезные привычки, не копируя чужую манеру поведения бездумно.</p>
+<p>Позднее Андрей принял решение покинуть подразделение по собственному желанию. Это не было увольнением по распоряжению командования: он сам решил завершить этот этап службы. К тому времени он всё чаще возвращался мыслями к медицинской профессии и понимал, что не хочет окончательно оставлять направление, ради которого когда-то получил образование. Подробности личной мотивации не стали предметом публичных объяснений; в служебной истории этот переход остался добровольным решением, после которого Андрей начал искать возможность вернуться к медицинской практике.</p></section>
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">09</span> S.E. — SCIENCE EXPLORATION</div>
+<p>После ухода из Alpha “B” Андрей обратил внимание на Science Exploration — департамент общей вирусологии и передовых технологий. Это направление позволяло соединить его медицинское образование с опытом работы в условиях комплекса. В отличие от прежней лабораторной деятельности, здесь он рассчитывал заниматься не только исследовательскими процессами, но и практической медицинской помощью, где результат его работы был бы заметен непосредственно.</p>
+<p>В составе S.E. Андрей присоединился к медицинскому отделу Phoneutria. Его деятельность была связана с хирургическим направлением: подготовкой к операциям, участием в хирургических вмешательствах, послеоперационным наблюдением и медицинским сопровождением сотрудников. Здесь пригодилось всё, что он успел получить за годы обучения и работы. Лабораторная точность помогала ему внимательно относиться к данным и материалам, клинический опыт — понимать состояние пациента, а служба в T.F.B. — сохранять собранность в напряжённой обстановке.</p>
+<p>Работа в Phoneutria вернула Андрею ощущение профессиональной осмысленности. Он снова занимался тем, ради чего когда-то выбрал медицину, но уже в условиях более сложной структуры, где медицинская деятельность была тесно связана с безопасностью и задачами всего комплекса. Он не считал, что хирургия делает его важнее остальных сотрудников. Напротив, он хорошо понимал, что успешная операция зависит от слаженной работы целой команды, от подготовки и от соблюдения порядка на каждом этапе.</p>
+<p>Андрей постепенно заслужил доверие коллег и руководства. Его отличали внимательность, требовательность к медицинским записям и готовность разбираться в сложных случаях. Он не стремился превращать должность в средство самоутверждения и предпочитал оценивать работу по её результату. Со временем он получил офицерскую должность, а позднее возглавил отдел Phoneutria.</p>
+<p>Руководство отделом стало для него новым испытанием. Теперь он отвечал не только за собственную работу, но и за организацию деятельности сотрудников, распределение обязанностей и общее состояние медицинского направления. Андрей старался выстраивать работу так, чтобы решения были понятны подчинённым, а требования применялись последовательно. Он считал, что руководитель обязан не только требовать дисциплины, но и сам соблюдать те нормы, на которые ссылается.</p></section>
+
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">10</span> КОНФЛИКТ С КОМАНДОВАНИЕМ S.E.</div>
+<p>Со временем отношение Андрея к S.E. стало меняться. Проблема заключалась не в самой работе департамента и не в медицинском направлении Phoneutria. Напротив, он ценил свою команду и считал, что сотрудники способны выполнять важную работу. Всё большее недовольство у него вызывали действия части командующего состава и то, как использовались предоставленные руководству полномочия.</p>
+<p>Андрей замечал ситуации, в которых решения принимались не столько исходя из обстоятельств и установленных требований, сколько из личных предпочтений руководителей. Одни и те же правила могли трактоваться по-разному в зависимости от того, кого касалось разбирательство. Замечания подчинённых воспринимались как вызов авторитету, а попытки задать вопросы нередко заканчивались давлением вместо объяснений. Поначалу Андрей старался не вмешиваться в каждый спор: он понимал, что руководитель не всегда располагает всей информацией, а внешнее впечатление может быть ошибочным.</p>
+<p>Однако постепенно он стал видеть, что речь идёт не об отдельных недоразумениях. По его мнению, часть командования привыкла пользоваться своим положением, не считаясь с тем, как их решения отражаются на сотрудниках. Особенно болезненно Андрей воспринимал случаи, когда человек оказывался виноватым ещё до того, как его обстоятельства были выслушаны. Для него это противоречило самому смыслу дисциплины: правила должны помогать поддерживать порядок, а не становиться удобным инструментом для сведения личных счётов.</p>
+<p>Открытый конфликт произошёл после ситуации, в которой один из его товарищей столкнулся с тем, что Андрей расценил как злоупотребление полномочиями со стороны представителей руководства. Он не захотел делать вид, будто ничего не произошло. Андрей попытался заступиться за коллегу, указал на несоответствия в действиях командования и выразил несогласие с тем, как рассматривалась ситуация. Для него это был вопрос не личной симпатии, а принципа: если человек занимает руководящую должность, это не должно освобождать его от ответственности.</p>
+<p>Разговор быстро перешёл в конфликт. Андрей не сумел полностью скрыть раздражение и говорил жёстче, чем следовало бы в подобной обстановке. Он понимал, что его тон может быть воспринят как вызывающий, но не считал, что из-за этого первоначальная проблема перестаёт существовать. Вместо полноценного разбора действий всех участников внимание сосредоточили на его поведении. Его представили как сотрудника, склонного к конфликтам и неспособного соблюдать субординацию.</p>
+<p>В итоге Андрея уволили из S.E. под предлогом конфликтного поведения. Для него это стало тяжёлым ударом не только из-за потери должности и отдела, которым он руководил, но и из-за ощущения, что сама суть произошедшего так и не была рассмотрена. Он не отрицал, что мог вести себя резче, чем требовала ситуация. Но он не мог принять мысль, что именно форма его возражений должна полностью заменить разговор о причинах конфликта и действиях тех, кто обладал властью.</p>
+<p>После увольнения Андрей некоторое время обдумывал произошедшее. Он не хотел переносить личную обиду на всех сотрудников S.E. и не считал, что каждый руководитель обязательно злоупотребляет полномочиями. Но этот опыт окончательно укрепил его интерес к внутренним правилам, процедурам и контролю за тем, как они применяются. Он понял, что недостаточно просто знать, каким должен быть порядок. Необходимо уметь разбираться в нарушениях, отделять факты от эмоций и добиваться того, чтобы решения имели основания.</p></section>
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">11</span> ПЕРЕХОД В T.D.O.S. L.A.S.</div>
+<p>После ухода из S.E. Андрей начал искать подразделение, в котором его внимание к правилам и интерес к правовой стороне служебной деятельности могли бы стать полноценной частью работы. Он рассматривал произошедшее не как повод самостоятельно наказывать тех, кто ему не понравился, а как напоминание о том, насколько опасно, когда полномочия остаются без должного контроля.</p>
+<p>Именно поэтому его заинтересовал L.A.S. (Liquidation and Security) — департамент, который занимается выявлением дезертиров и нарушений со стороны сотрудников комплекса и корпорации, пресечением недопустимых действий, сопровождением научного персонала и поддержанием внутренней безопасности. В этой работе Андрей увидел возможность применить качества, которые формировались у него на протяжении всей жизни: медицинскую внимательность к деталям, дисциплину, полученную в T.F.B., опыт взаимодействия с руководством и интерес к трактовке правил и внутренних положений.</p>
+<p>Его привлекает не сама возможность наказывать людей. Андрей понимает, что наказание без выяснения обстоятельств превращается в ту же форму произвола, с которой он столкнулся в прежнем департаменте. Для него важнее установить, что именно произошло, какие нормы относятся к ситуации, подтверждаются ли обстоятельства фактами и одинаково ли требования применяются ко всем участникам. Он хочет научиться работать с внутренними регламентами профессионально, а не руководствоваться одним лишь личным ощущением справедливости.</p>
+<p>Подавая документы в L.A.S., Андрей осознавал, что прежние должности не дают ему автоматического преимущества. Он мог иметь опыт руководства медицинским отделом и службы в боевом подразделении, но деятельность надзорного департамента требовала отдельной подготовки. Здесь важны точность формулировок, выдержка, умение слушать обе стороны и способность не подменять проверку собственными предположениями.</p>
+<p>По итогам отбора Андрей был принят в T.D.O.S. L.A.S. и зачислен в подотдел The Recruits со статусом Recruit. Это начальная ступень, предназначенная для новых сотрудников: здесь им предстоит подробно изучить работу департамента, внутренние правила и порядок действий под надзором более опытных коллег. Андрей воспринимает это спокойно. Он не пытается перескочить через обучение и понимает, что доверие в новой структуре нужно заслужить заново.</p></section>
+
+<section class="dossier-section"><div class="dossier-section-title"><span class="chapter-number">12</span> НАСТОЯЩЕЕ ВРЕМЯ | НОВЫЙ ЭТАП</div>
+<p>Сейчас Андрей находится в начале службы в L.A.S. Он уже прошёл путь от медицинского работника и лабораторного сотрудника до бойца T.F.B., офицера, участника Alpha “B” и руководителя медицинского отдела Phoneutria. Но он не рассматривает прошлые должности как доказательство того, что ему больше нечего учить. Скорее, это разные части опыта, которые теперь предстоит правильно соединить.</p>
+<p>Медицина научила его помнить о последствиях решений для конкретного человека. Боевая служба — сохранять дисциплину и понимать значение общей ответственности. Работа в Phoneutria — руководить людьми и отвечать за качество их деятельности. Конфликт в S.E. показал ему, как легко полномочия могут превратиться в средство давления, если никто не задаёт вопросов и не проверяет основания принятых решений.</p>
+<p>В L.A.S. Андрей хочет научиться предотвращать подобные ситуации в рамках установленных процедур. Он не стремится искать нарушения там, где их нет, и не считает, что должность надзорного сотрудника даёт право смотреть на остальных свысока. Его задача — разобраться в правилах, научиться применять их грамотно и не допускать, чтобы личные отношения или положение человека подменяли объективную оценку обстоятельств.</p>
+<p>Впрочем, характер Андрея остаётся прежним. Он по-прежнему может быть упрямым, слишком долго обдумывать спорные решения и болезненно реагировать на несправедливость. Ему ещё предстоит научиться отделять принципиальность от личной вовлечённости, а желание добиться порядка — от стремления немедленно исправить всё вокруг. Он понимает это и считает, что именно поэтому ему важно пройти путь Recruit, не пропуская ни одного этапа.</p>
+<p>Для Андрея новая служба — не попытка забыть прошлое и не способ отомстить бывшему командованию. Это возможность превратить неприятный опыт в профессиональную мотивацию. Он уже видел, что происходит, когда правила существуют только на бумаге. Теперь ему предстоит доказать, что он способен не просто требовать порядка, но и сам работать в соответствии с ним.</p></section>
+<div class="bio-ending">
+  <div class="bio-ending-head">
+    <span class="bio-ending-label">ВНУТРЕННИЙ АРХИВ | T.D.O.S. | L.A.S.</span>
+    <span class="bio-ending-code">ЗАПИСЬ 12 | 12</span>
+  </div>
+  <div class="bio-ending-main">
+    <span class="bio-ending-mark">АРХИВНЫЙ ФРАГМЕНТ</span>
+    <h3>ДОСТУПНАЯ ЗАПИСЬ ЗАВЕРШЕНА</h3>
+    <p>Личное дело актуально на момент зачисления сотрудника в T.D.O.S. | L.A.S.</p>
+  </div>
+  <div class="bio-ending-foot">
+    <span>УРОВЕНЬ ДОСТУПА <b>КОНФИДЕНЦИАЛЬНО</b></span>
+    <span>ТЕКУЩИЙ СТАТУС <b>RECRUIT</b></span>
+  </div>
+</div>
+</div></section>
+`};
+const PAGE_META={"charter":{"kicker":"L.A.S. | ЛИЧНОЕ ДОСЬЕ СОТРУДНИКА","title":"ОСНОВНАЯ ИНФОРМАЦИЯ"},"biography":{"kicker":"L.A.S. | ЛИЧНОЕ ДОСЬЕ СОТРУДНИКА","title":"БИОГРАФИЯ СОТРУДНИКА"}};
+
+const audit=[
+ ["14:18:42","PERSONNEL","ЛИЧНОЕ ДЕЛО СОТРУДНИКА ОТКРЫТО"],
+ ["14:17:03","L.A.S.","СТАТУС RECRUIT ПОДТВЕРЖДЁН"],
+ ["14:16:41","ARCHIVE","БИОГРАФИЧЕСКАЯ СПРАВКА СИНХРОНИЗИРОВАНА"],
+ ["14:15:09","T.D.O.S.","ПОДРАЗДЕЛЕНИЕ THE RECRUITS"],
+ ["14:12:33","SYSTEM","КОНТРОЛЬ ЦЕЛОСТНОСТИ ЗАВЕРШЁН"]
+];
+
+function renderLegacy(key){
+ const meta=PAGE_META[key]||PAGE_META.charter;
+ content.innerHTML=head(meta.kicker,meta.title,`<button class="btn" onclick="window.refreshPortal()">ОБНОВИТЬ СЕАНС</button>`)+`<div class="legacy-grid">${LEGACY_PAGES[key]||''}</div>`;
+ content.scrollTop=0;
+ window.scrollTo(0,0);
+ bindRows();
+}
+function renderRightFeed(){
+ const feed=$("#liveFeed"); if(!feed)return;
+ feed.innerHTML=audit.slice(0,8).map(x=>`<div class="feedline"><b>${x[0]}</b><span class="type">${x[1]}</span><strong>${esc(x[2])}</strong></div>`).join('');
+}
+function render(){renderLegacy(state.page);renderRightFeed();}
+function bindRows(){
+  const nav=$("#nav");
+  if(!nav || nav.dataset.bound==="1") return;
+  nav.dataset.bound="1";
+
+  nav.addEventListener("click",(e)=>{
+    const btn=e.target.closest("button[data-page]");
+    if(!btn || !nav.contains(btn)) return;
+
+    const key=btn.dataset.page;
+    if(!PAGE_META[key] || !LEGACY_PAGES[key]) return;
+
+    state.page=key;
+
+    nav.querySelectorAll("button[data-page]").forEach(b=>{
+      b.classList.toggle("active",b===btn);
+    });
+
+    render();
+    log("NAV","ОТКРЫТ РАЗДЕЛ | "+PAGE_META[key].title);
+    glitch();
+  });
+}
+function boot(){
+ const consoleEl=$("#bootConsole"), title=$("#bootTitle"), subtitle=$("#bootSubtitle");
+ const stage=$("#bootStage"), pct=$("#bootPct"), progress=$("#bootProgress"), hex=$("#bootHex");
+ const footerStatus=$("#bootFooterStatus");
+ const lines=[
+   ["ПОДГОТОВКА ЗАЩИЩЁННОГО КОНТУРА","good"],
+   ["ПРОВЕРКА ЦЕЛОСТНОСТИ СЕАНСА","good"],
+   ["СВЕРКА КОДА ДОПУСКА | ПРОВЕРКА","good"],
+   ["ПРОВЕРКА ЛОКАЛЬНОГО ХРАНИЛИЩА","good"],
+   ["СИНХРОНИЗАЦИЯ ОПЕРАТИВНОГО АРХИВА","good"],
+   ["ПРОВЕРКА КАНАЛОВ СВЯЗИ","good"],
+   ["NODE-03 ................. СОСТОЯНИЕ: НЕСТАБИЛЬНО","warn"],
+   ["NODE-05 ................. ОТКЛЮЧЕН","fault"],
+   ["ПОВТОРНАЯ ПРОВЕРКА МАРШРУТОВ","good"],
+   ["ПРОВЕРКА КЛЮЧЕЙ СЕАНСА","good"],
+   ["АНАЛИЗ СОБЫТИЙ БЕЗОПАСНОСТИ","warn"],
+   ["СОСТОЯНИЕ СИСТЕМЫ ........ РАБОТАЕТ","good"]
+ ];
+ const titles=["ИНИЦИАЛИЗАЦИЯ","ПРОВЕРКА СИСТЕМЫ","СИНХРОНИЗАЦИЯ","ВЕРИФИКАЦИЯ","ПОДКЛЮЧЕНИЕ","ДОПУСК"];
+ const subtitles=[
+   "Подготовка защищённого соединения",
+   "Проверка локальной среды выполнения",
+   "Синхронизация внутренних данных",
+   "Проверка контрольных сумм",
+   "Установка защищённого канала",
+   "Ожидание подтверждения оператора"
+ ];
+ const glyphs="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&@!?№;%*+=-_";
+ let i=0, progressValue=0, titleBase="";
+ const corrupt=s=>s.split("").map(ch=>{
+   if(ch===" "||Math.random()>.08)return ch;
+   return glyphs[Math.floor(Math.random()*glyphs.length)];
+ }).join("");
+ const titleGlitch=()=>{
+   if(!title || !titleBase)return;
+   title.dataset.text=titleBase;
+   title.classList.add("glitching");
+   title.textContent=corrupt(titleBase);
+   setTimeout(()=>{title.textContent=titleBase;title.classList.remove("glitching")},45+Math.random()*85);
+ };
+ const hexGlitch=()=>{
+   hex.textContent=Array.from({length:8},()=>glyphs[Math.floor(Math.random()*glyphs.length)]).join("")+
+     " | "+Math.floor(Math.random()*9999).toString().padStart(4,"0")+" | L.A.S.";
+ };
+ const addLine=(text,kind)=>{
+   const el=document.createElement("span");el.className="bootLine";
+   const prefix=Math.random()<.25?":: ":"▸ ";
+   el.innerHTML=prefix+text+(Math.random()<.22?` <span class="noise">${corrupt("["+kind.toUpperCase()+"]")}</span>`:"");
+   consoleEl.prepend(el);
+   while(consoleEl.children.length>8)consoleEl.lastElementChild.remove();
+ };
+ const animateTitle=()=>{
+   titleBase=titles[Math.min(Math.floor(i/2),titles.length-1)];
+   title.textContent=titleBase;
+   subtitle.textContent=subtitles[Math.min(Math.floor(i/2),subtitles.length-1)];
+   if(Math.random()<.7)titleGlitch();
+ };
+ const tick=()=>{
+   if(i>=lines.length){
+     progressValue=100;progress.style.width="100%";pct.textContent="100%";stage.textContent="СИСТЕМА ГОТОВА";
+     footerStatus.textContent="ОЖИДАЕТСЯ АВТОРИЗАЦИЯ";
+     titleBase="СИСТЕМА ГОТОВА";title.textContent=titleBase;subtitle.textContent="Введите код допуска оператора";
+     for(let k=0;k<3;k++)setTimeout(()=>{titleGlitch();hexGlitch()},k*120);
+     setTimeout(()=>$("#codeGate").classList.remove("hidden"),450);
+     return;
+   }
+   animateTitle();
+   const [text,kind]=lines[i]; addLine(text,kind);
+   progressValue=Math.round(((i+1)/lines.length)*94);
+   progress.style.width=progressValue+"%";pct.textContent=String(progressValue).padStart(2,"0")+"%";
+   stage.textContent=text.slice(0,31);
+   hexGlitch();
+   if(kind==="fault") $("#glitch").classList.add("on"),setTimeout(()=>$("#glitch").classList.remove("on"),130);
+   i++;
+   setTimeout(tick,130+Math.random()*240);
+ };
+ tick();
+ setInterval(()=>{if(!state.booted&&!authBusy){hexGlitch();if(Math.random()<.28)titleGlitch()}},260);
+}
+const OPERATOR_ACCESS_KEY = "AURUM-57-7F2C"; // Ролевой ключ интерфейса; не является реальной защитой сайта.
+let authBusy=false;
+const accessInput=$("#accessCode"), authGate=$("#codeGate"), authButton=$("#authorize");
+function updateKeyTelemetry(){
+ const raw=(accessInput.value||"").replace(/\s+/g,"").toUpperCase();
+ const lengthEl=$("#authLength"), stateEl=$("#authState"), meter=authGate.querySelectorAll(".authMeter i");
+ if(lengthEl)lengthEl.textContent=`${raw.length} СИМВОЛОВ`;
+ if(stateEl)stateEl.textContent=!raw?"ОЖИДАНИЕ ВВОДА":raw.length<OPERATOR_ACCESS_KEY.length?"ПРИЁМ КЛЮЧА":"ГОТОВ К ПРОВЕРКЕ";
+ meter.forEach((bar,index)=>bar.classList.toggle("filled",index<Math.min(raw.length,13)));
+ authGate.classList.toggle("has-input",raw.length>0);
+}
+accessInput.addEventListener("input",updateKeyTelemetry);
+accessInput.addEventListener("focus",()=>{authGate.classList.add("input-active");$("#authState").textContent="КАНАЛ ВВОДА АКТИВЕН"});
+accessInput.addEventListener("blur",()=>authGate.classList.remove("input-active"));
+$("#toggleCodeVisibility").addEventListener("click",()=>{
+ const visible=accessInput.type==="text";
+ accessInput.type=visible?"password":"text";
+ $("#toggleCodeVisibility").textContent=visible?"ПОКАЗАТЬ":"СКРЫТЬ";
+ $("#toggleCodeVisibility").setAttribute("aria-pressed",String(!visible));
+ accessInput.focus();
+});
+$("#authorize").onclick=authorize;
+accessInput.addEventListener("keydown",e=>{if(e.key==="Enter")authorize()});
+function addAuthConsoleLine(text,kind="good"){
+ const consoleEl=$("#bootConsole");
+ const el=document.createElement("span");el.className="bootLine";
+ const cls=kind==="fault"?"fault":kind==="warn"?"warn":"good";
+ el.innerHTML=`<span class="${cls}">▸ ${text}</span>`;
+ consoleEl.prepend(el);while(consoleEl.children.length>8)consoleEl.lastElementChild.remove();
+}
+function startPortalHandoff(){
+ const bootRoot=$("#boot"), app=$("#app"), overlay=$("#entryTransition");
+ bootRoot.classList.add("boot-departing");
+ setTimeout(()=>{
+   bootRoot.classList.add("hidden");
+   app.classList.remove("hidden");
+   app.classList.add("app-pending");
+   state.booted=true;
+   $("#sessionId").textContent=uid();
+   render();
+   log("SYSTEM","СЕАНС УСТАНОВЛЕН | AUTH L.A.S. | T.D.O.S.");
+   const entryConsole=$("#entryConsole");
+   entryConsole.innerHTML="";
+   overlay.classList.remove("hidden");
+   overlay.setAttribute("aria-hidden","false");
+   requestAnimationFrame(()=>overlay.classList.add("active"));
+   const steps=[
+     {p:18,label:"ПОДГОТОВКА РАБОЧЕГО ПРОСТРАНСТВА",line:"РАБОЧИЙ КОНТУР ПОДГОТОВЛЕН"},
+     {p:43,label:"СИНХРОНИЗАЦИЯ ЛИЧНОГО ДЕЛА",line:"ЛИЧНОЕ ДЕЛО СВЕРЕНО С ВНУТРЕННИМ АРХИВОМ"},
+     {p:76,label:"ПОДКЛЮЧЕНИЕ К ВНУТРЕННЕЙ СЕТИ",line:"КАНАЛЫ T.D.O.S. | L.A.S. ДОСТУПНЫ"},
+     {p:100,label:"СЕАНС АКТИВЕН",line:"ПЕРЕДАЧА УПРАВЛЕНИЯ ЗАВЕРШЕНА"}
+   ];
+   steps.forEach((step,index)=>setTimeout(()=>{
+     $("#entryProgress").style.width=step.p+"%";
+     $("#entryPercent").textContent=String(step.p).padStart(2,"0")+"%";
+     $("#entryStage").textContent=step.label;
+     const line=document.createElement("span");
+     line.textContent="▸ "+step.line;
+     entryConsole.appendChild(line);
+     while(entryConsole.children.length>4)entryConsole.firstElementChild.remove();
+   },180+index*500));
+   const finishDelay=180+(steps.length-1)*500+720;
+   setTimeout(()=>{
+     overlay.classList.add("leaving");
+     app.classList.remove("app-pending");
+     app.classList.add("is-revealing");
+     setTimeout(()=>{
+       overlay.classList.add("hidden");
+       overlay.classList.remove("active","leaving");
+       overlay.setAttribute("aria-hidden","true");
+       app.classList.remove("is-revealing");
+       app.classList.add("app-live");
+       toast("СЕАНС УСТАНОВЛЕН","Доступ к внутренней сети L.A.S. разрешён.");
+       glitch();
+     },620);
+   },finishDelay);
+ },420);
+}
+function authorize(){
+ if(authBusy)return;
+ const val=accessInput.value.replace(/\s+/g,"").toUpperCase();
+ if(!val){
+   authGate.classList.remove("denied");void authGate.offsetWidth;authGate.classList.add("denied");
+   $("#authState").textContent="КЛЮЧ НЕ ВВЕДЁН";toast("ТРЕБУЕТСЯ КЛЮЧ","Введите персональный код допуска оператора.");accessInput.focus();return;
+ }
+ if(val!==OPERATOR_ACCESS_KEY){
+   authGate.classList.remove("denied");void authGate.offsetWidth;authGate.classList.add("denied");
+   $("#authState").textContent="КЛЮЧ НЕ РАСПОЗНАН";$("#authHint").textContent="Ключ не прошёл проверку. Проверьте символы и повторите ввод.";
+   addAuthConsoleLine("ОТКАЗ В ДОСТУПЕ | НЕВЕРНЫЙ КЛЮЧ ОПЕРАТОРА","fault");
+   toast("ДОСТУП ОТКЛОНЁН","Предъявленный ключ не распознан системой.");
+   setTimeout(()=>{authGate.classList.remove("denied");accessInput.focus()},520);return;
+ }
+ authBusy=true;authGate.classList.remove("denied");authGate.classList.add("checking");$("#boot").classList.add("auth-checking");
+ authButton.disabled=true;$("#toggleCodeVisibility").disabled=true;accessInput.disabled=true;
+ $("#authState").textContent="КЛЮЧ ПРИНЯТ";$("#authHint").textContent="Ключ распознан. Выполняется проверка подписи и привязка операторского сеанса.";
+ $("#bootTitle").textContent="ВЕРИФИКАЦИЯ ОПЕРАТОРА";$("#bootSubtitle").textContent="Проверка полномочий и установка защищённого сеанса";
+ $("#bootStage").textContent="ПРОВЕРКА ДОПУСКА";$("#bootPct").textContent="00%";$("#bootProgress").style.width="0%";
+ $("#bootFooterStatus").textContent="ВЫПОЛНЯЕТСЯ АВТОРИЗАЦИЯ";
+ const steps=[
+  {p:24,label:"СВЕРКА ИДЕНТИФИКАТОРА",line:"ИДЕНТИФИКАТОР ОПЕРАТОРА РАСПОЗНАН"},
+  {p:51,label:"ПРОВЕРКА ПОДПИСИ",line:"КОНТРОЛЬНАЯ ПОДПИСЬ КЛЮЧА ПОДТВЕРЖДЕНА"},
+  {p:78,label:"ПРИВЯЗКА КАНАЛА",line:"ЗАЩИЩЁННЫЙ КАНАЛ TDOS-04 УСТАНОВЛЕН"},
+  {p:100,label:"ДОСТУП ПОДТВЕРЖДЁН",line:"ОПЕРАТОРСКИЙ СЕАНС ДОПУЩЕН К АРХИВУ"}
+ ];
+ steps.forEach((step,index)=>setTimeout(()=>{
+   $("#bootProgress").style.width=step.p+"%";$("#bootPct").textContent=String(step.p).padStart(2,"0")+"%";
+   $("#bootStage").textContent=step.label;$("#authVerifyProgress").style.width=step.p+"%";
+   $("#authState").textContent=step.p===100?"ДОСТУП ПОДТВЕРЖДЁН":"ПРОВЕРКА | "+step.p+"%";
+   addAuthConsoleLine(step.line,"good");
+   if(index===steps.length-1){
+     authGate.classList.remove("checking");authGate.classList.add("accepted");$("#boot").classList.remove("auth-checking");$("#boot").classList.add("auth-approved");
+     $("#bootTitle").textContent="ДОСТУП ПОДТВЕРЖДЁН";$("#bootSubtitle").textContent="Операторский сеанс установлен. Подготовка внутренней сети.";
+     $("#bootFooterStatus").textContent="АВТОРИЗАЦИЯ УСПЕШНА";
+     setTimeout(startPortalHandoff,620);
+   }
+ },390*(index+1)));
+}
+function clock(){
+ const d=new Date();const t=d.toLocaleTimeString("ru-RU",{hour12:false});$("#clock").textContent=`2057-08-11 | ${t}`;
+}
+setInterval(clock,1000);
+setInterval(()=>{if(state.booted && Math.random()<.18){const msgs=["СИНХРОНИЗАЦИЯ УЗЛА ЗАВЕРШЕНА","ИНДЕКС АРХИВА ПРОВЕРЕН","ТАБЛИЦА МАРШРУТОВ ПРОВЕРЕНА","ПОЛУЧЕН ВХОДЯЩИЙ СИГНАЛ","ФОНОВАЯ ПРОВЕРКА ЦЕЛОСТНОСТИ"];const m=msgs[Math.floor(Math.random()*msgs.length)];log("SYSTEM",m);if(Math.random()<.25)glitch()}},4200);
+setInterval(()=>{if(state.booted&&Math.random()<.05)glitch()},1800);
+boot();
+})();
+</script>
+
+<script>
+(() => {
+ const c=document.getElementById("bootMatrix"); if(!c)return;
+ const x=c.getContext("2d"); let w,h,cols,drops;
+ const chars="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&@!?№;:%*";
+ function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;x.font=10*devicePixelRatio+"px monospace";cols=Math.floor(w/(12*devicePixelRatio));drops=Array.from({length:cols},()=>Math.random()*-50)}
+ function draw(){
+   x.fillStyle="rgba(5,6,7,.14)";x.fillRect(0,0,w,h);
+   x.fillStyle="rgba(174,184,190,.10)";
+   for(let i=0;i<drops.length;i++){
+     const ch=chars[(Math.random()*chars.length)|0];
+     const px=i*12*devicePixelRatio, py=drops[i]*12*devicePixelRatio;
+     x.fillText(ch,px,py);
+     if(py>h && Math.random()>.975)drops[i]=0;
+     drops[i]+=.35+Math.random()*.55;
+   }
+   requestAnimationFrame(draw);
+ }
+ addEventListener("resize",resize);resize();draw();
+})();
+</script>
+
+<script>
+(() => {
+ const glitchLayer=document.getElementById("glitch");
+ setInterval(()=>{
+   if(Math.random()<.12 && document.getElementById("app") && !document.getElementById("app").classList.contains("hidden")){
+     glitchLayer.classList.add("on");
+     document.body.style.filter=Math.random()<.35?"contrast(1.08)":"none";
+     setTimeout(()=>{glitchLayer.classList.remove("on");document.body.style.filter="none"},80+Math.random()*120);
+   }
+ },2400);
+})();
+</script>
+
+
+<script id="aurum-network-motion-v18">
+(() => {
+  const canvas=document.getElementById("bootNetwork");
+  if(!canvas) return;
+  const ctx=canvas.getContext("2d");
+  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let width=0,height=0,dpr=1,nodes=[],raf=0;
+  const bootRoot=document.getElementById("boot");
+  const pointer={x:-1000,y:-1000};
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,1.6);
+    width=window.innerWidth;height=window.innerHeight;
+    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+    canvas.style.width=width+"px";canvas.style.height=height+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.max(22,Math.min(58,Math.round(width/25)));
+    nodes=Array.from({length:count},()=>({
+      x:Math.random()*width,y:Math.random()*height,
+      vx:(Math.random()-.5)*.22,vy:(Math.random()-.5)*.22,
+      r:.6+Math.random()*1.25,phase:Math.random()*Math.PI*2
+    }));
+    draw(!reduced);
+  }
+  function draw(move=true){
+    ctx.clearRect(0,0,width,height);
+    const maxDist=Math.min(170,Math.max(105,width*.13));
+    for(let i=0;i<nodes.length;i++){
+      const a=nodes[i];
+      if(move){a.x+=a.vx;a.y+=a.vy;a.phase+=.018;
+        if(a.x<-12)a.x=width+12;if(a.x>width+12)a.x=-12;
+        if(a.y<-12)a.y=height+12;if(a.y>height+12)a.y=-12;
+      }
+      for(let j=i+1;j<nodes.length;j++){
+        const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy);
+        if(dist<maxDist){
+          const alpha=(1-dist/maxDist)*.105;
+          ctx.strokeStyle=`rgba(151,178,190,${alpha})`;ctx.lineWidth=.65;
+          ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        }
+      }
+      const pulse=.55+.35*Math.sin(a.phase);
+      ctx.beginPath();ctx.arc(a.x,a.y,a.r+(pulse*.45),0,Math.PI*2);
+      ctx.fillStyle=`rgba(180,202,211,${.18+pulse*.22})`;ctx.fill();
+      if(Math.hypot(a.x-pointer.x,a.y-pointer.y)<125){
+        ctx.beginPath();ctx.arc(a.x,a.y,4.5,0,Math.PI*2);ctx.strokeStyle="rgba(180,202,211,.13)";ctx.lineWidth=.7;ctx.stroke();
+      }
+    }
+    if(move&&!document.hidden&&bootRoot&&!bootRoot.classList.contains("hidden"))raf=requestAnimationFrame(()=>draw(true));
+  }
+  window.addEventListener("resize",resize,{passive:true});
+  window.addEventListener("pointermove",e=>{pointer.x=e.clientX;pointer.y=e.clientY},{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(raf)}else if(!reduced&&bootRoot&&!bootRoot.classList.contains("hidden")){cancelAnimationFrame(raf);draw(true)}});
+  resize();
+})();
+</script>
+
+
+<script id="aurum-v19-app-network">
+(() => {
+  const canvas=document.getElementById("appNetwork");
+  const app=document.getElementById("app");
+  if(!canvas||!app)return;
+  const ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w=0,h=0,dpr=1,nodes=[],raf=0;
+  const pointer={x:-1000,y:-1000};
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,1.35);
+    const rect=app.getBoundingClientRect();
+    w=Math.max(1,rect.width);h=Math.max(1,rect.height);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    canvas.style.width=w+"px";canvas.style.height=h+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const count=Math.max(20,Math.min(42,Math.round(w/38)));
+    nodes=Array.from({length:count},()=>({
+      x:Math.random()*w,y:Math.random()*h,
+      vx:(Math.random()-.5)*.11,vy:(Math.random()-.5)*.09,
+      r:.45+Math.random()*.85,phase:Math.random()*Math.PI*2
+    }));
+    draw(false);
+  }
+  function draw(move){
+    ctx.clearRect(0,0,w,h);
+    const maxDist=Math.min(170,Math.max(100,w*.12));
+    for(let i=0;i<nodes.length;i++){
+      const a=nodes[i];
+      if(move&&!reduced){
+        a.x+=a.vx;a.y+=a.vy;a.phase+=.012;
+        if(a.x<-8)a.x=w+8;if(a.x>w+8)a.x=-8;
+        if(a.y<-8)a.y=h+8;if(a.y>h+8)a.y=-8;
+      }
+      for(let j=i+1;j<nodes.length;j++){
+        const b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,dist=Math.hypot(dx,dy);
+        if(dist<maxDist){
+          const alpha=(1-dist/maxDist)*.075;
+          ctx.strokeStyle=`rgba(143,168,181,${alpha})`;
+          ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+        }
+      }
+      const pulse=.5+.5*Math.sin(a.phase);
+      ctx.beginPath();ctx.arc(a.x,a.y,a.r+pulse*.25,0,Math.PI*2);
+      ctx.fillStyle=`rgba(174,194,202,${.12+pulse*.12})`;ctx.fill();
+      const pd=Math.hypot(a.x-pointer.x,a.y-pointer.y);
+      if(pd<135){
+        ctx.beginPath();ctx.arc(a.x,a.y,3.2,0,Math.PI*2);
+        ctx.strokeStyle=`rgba(174,194,202,${(1-pd/135)*.12})`;ctx.lineWidth=.6;ctx.stroke();
+      }
+    }
+  }
+  function frame(){
+    const active=!document.hidden&&!app.classList.contains("hidden");
+    if(active)draw(!reduced);
+    if(!reduced)raf=requestAnimationFrame(frame);
+  }
+  app.addEventListener("pointermove",e=>{
+    const r=app.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;
+  },{passive:true});
+  app.addEventListener("pointerleave",()=>{pointer.x=-1000;pointer.y=-1000},{passive:true});
+  window.addEventListener("resize",resize,{passive:true});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!reduced&&!raf)raf=requestAnimationFrame(frame)});
+  resize();
+  if(!reduced)raf=requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
